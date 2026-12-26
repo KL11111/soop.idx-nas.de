@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="de" data-theme="auto">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b0f19" id="theme-color-meta" />
+  <meta name="apple-mobile-web-app-title" content="SOOP Lernseite" />
+  <link rel="icon" type="image/svg+xml" href="./icon.svg" />
+  <title>SOOP Lernseite — Java &amp; OOP Prüfungstrainer (03.02.2027)</title>
+  <script>
+    (function () {
+      try {
+        var cm = document.cookie.match(/(?:^|;\s*)idxTheme=(auto|dark|light)(?:;|$)/);
+        var saved = (cm && cm[1]) || localStorage.getItem("dashboardTheme") || "auto";
+        var theme = (saved === "light" || saved === "dark" || saved === "auto") ? saved : "auto";
+        document.documentElement.dataset.theme = theme;
+        var isLight = theme === "light" || (theme === "auto" && window.matchMedia("(prefers-color-scheme: light)").matches);
+        var meta = document.getElementById("theme-color-meta");
+        if (meta) meta.setAttribute("content", isLight ? "#f4f7fb" : "#0b0f19");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    /* ==========================================================================
+       IDX SOOP Lernseite (soop.idx-nas.de) — IDX Design System
+       ========================================================================== */
+    :root {
+      --bg: #0b0f19;
+      --bg-grad-1: rgba(56, 189, 248, 0.12);
+      --bg-grad-2: rgba(99, 102, 241, 0.12);
+      --surface: rgba(20, 27, 45, 0.84);
+      --surface-solid: #0f172a;
+      --surface-elevated: rgba(15, 23, 42, 0.96);
+      --surface-hover: rgba(30, 41, 66, 0.95);
+      --surface-subtle: rgba(255, 255, 255, 0.045);
+      --code-bg: #090d16;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --border-hover: rgba(56, 189, 248, 0.45);
+      --text: #f1f5f9;
+      --text-soft: #cbd5e1;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-border: rgba(56, 189, 248, 0.36);
+      --indigo: #818cf8;
+      --indigo-soft: rgba(99, 102, 241, 0.15);
+      --indigo-border: rgba(129, 140, 248, 0.36);
+      --ok: #22c55e;
+      --ok-soft: rgba(34, 197, 94, 0.14);
+      --ok-border: rgba(34, 197, 94, 0.36);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.15);
+      --warn-border: rgba(245, 158, 11, 0.42);
+      --err: #ef4444;
+      --err-soft: rgba(239, 68, 68, 0.15);
+      --err-border: rgba(239, 68, 68, 0.42);
+      --err-text: #fca5a5;
+      --shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.62);
+      --radius: 16px;
+      --max-width: 1320px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+      color-scheme: dark;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root[data-theme="auto"] {
+        --bg: #f4f7fb;
+        --bg-grad-1: rgba(14, 165, 233, 0.12);
+        --bg-grad-2: rgba(99, 102, 241, 0.09);
+        --surface: rgba(255, 255, 255, 0.92);
+        --surface-solid: #ffffff;
+        --surface-elevated: rgba(255, 255, 255, 0.97);
+        --surface-hover: #ffffff;
+        --surface-subtle: rgba(15, 23, 42, 0.04);
+        --code-bg: #eef2f7;
+        --border: rgba(15, 23, 42, 0.11);
+        --border-strong: rgba(15, 23, 42, 0.18);
+        --border-hover: rgba(2, 132, 199, 0.45);
+        --text: #0f172a;
+        --text-soft: #334155;
+        --muted: #64748b;
+        --accent: #0284c7;
+        --accent-soft: rgba(2, 132, 199, 0.1);
+        --accent-border: rgba(2, 132, 199, 0.32);
+        --indigo: #4f46e5;
+        --indigo-soft: rgba(79, 70, 229, 0.1);
+        --indigo-border: rgba(79, 70, 229, 0.32);
+        --ok: #16a34a;
+        --ok-soft: rgba(22, 163, 74, 0.12);
+        --ok-border: rgba(22, 163, 74, 0.32);
+        --warn: #d97706;
+        --warn-soft: rgba(217, 119, 6, 0.12);
+        --warn-border: rgba(217, 119, 6, 0.38);
+        --err: #dc2626;
+        --err-soft: rgba(220, 38, 38, 0.11);
+        --err-border: rgba(220, 38, 38, 0.36);
+        --err-text: #b91c1c;
+        --shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.18);
+        color-scheme: light;
+      }
+    }
+
+    :root[data-theme="light"] {
+      --bg: #f4f7fb;
+      --bg-grad-1: rgba(14, 165, 233, 0.12);
+      --bg-grad-2: rgba(99, 102, 241, 0.09);
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-elevated: rgba(255, 255, 255, 0.97);
+      --surface-hover: #ffffff;
+      --surface-subtle: rgba(15, 23, 42, 0.04);
+      --code-bg: #eef2f7;
+      --border: rgba(15, 23, 42, 0.11);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --border-hover: rgba(2, 132, 199, 0.45);
+      --text: #0f172a;
+      --text-soft: #334155;
+      --muted: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --accent-border: rgba(2, 132, 199, 0.32);
+      --indigo: #4f46e5;
+      --indigo-soft: rgba(79, 70, 229, 0.1);
+      --indigo-border: rgba(79, 70, 229, 0.32);
+      --ok: #16a34a;
+      --ok-soft: rgba(22, 163, 74, 0.12);
+      --ok-border: rgba(22, 163, 74, 0.32);
+      --warn: #d97706;
+      --warn-soft: rgba(217, 119, 6, 0.12);
+      --warn-border: rgba(217, 119, 6, 0.38);
+      --err: #dc2626;
+      --err-soft: rgba(220, 38, 38, 0.11);
+      --err-border: rgba(220, 38, 38, 0.36);
+      --err-text: #b91c1c;
+      --shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.18);
+      color-scheme: light;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(circle at 12% 8%, var(--bg-grad-1), transparent 36%),
+        radial-gradient(circle at 86% 18%, var(--bg-grad-2), transparent 40%);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      line-height: 1.55;
+    }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    a { color: var(--accent); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    [hidden] { display: none !important; }
+    .container { width: 100%; max-width: var(--max-width); margin: 0 auto; padding: 0 1.25rem; }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface-elevated);
+      backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    header .container {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 0.75rem; padding-top: 0.78rem; padding-bottom: 0.78rem;
+    }
+    .brand { display: inline-flex; align-items: center; gap: 0.65rem; color: var(--text); font-weight: 760; font-size: 1.06rem; }
+    .brand:hover { text-decoration: none; }
+    .brand img { width: 32px; height: 32px; border-radius: 9px; display: block; }
+    .head-right { display: flex; flex-wrap: wrap; align-items: center; gap: 0.48rem; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 0.35rem;
+      padding: 0.24rem 0.65rem; border-radius: 999px;
+      border: 1px solid var(--border-strong); background: var(--surface-subtle);
+      color: var(--text-soft); font-size: 0.76rem; font-weight: 650; white-space: nowrap;
+    }
+    .pill.warn { border-color: var(--warn-border); background: var(--warn-soft); color: var(--warn); }
+    .pill.ok { border-color: var(--ok-border); background: var(--ok-soft); color: var(--ok); }
+    .pill.indigo { border-color: var(--indigo-border); background: var(--indigo-soft); color: var(--indigo); }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+      padding: 0.44rem 0.84rem; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--surface); color: var(--text-soft); font-size: 0.82rem; font-weight: 600;
+      font-family: inherit; cursor: pointer; text-decoration: none; transition: all 0.14s ease;
+    }
+    .btn:hover { color: var(--text); border-color: var(--border-hover); background: var(--surface-hover); text-decoration: none; }
+    .btn.primary { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); }
+    .btn.ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .btn.sm { padding: 0.3rem 0.62rem; font-size: 0.76rem; border-radius: 8px; }
+
+    /* Hero & Navigation Tabs */
+    main { flex: 1; padding: 1.35rem 0 3rem; }
+    .hero {
+      padding: 1.25rem 1.35rem; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+    .hero h1 { font-size: clamp(1.32rem, 2.5vw, 1.85rem); font-weight: 780; letter-spacing: -0.025em; margin-bottom: 0.25rem; }
+    .hero p { color: var(--text-soft); font-size: 0.92rem; max-width: 72ch; }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 0.55rem; }
+    .stat-card {
+      padding: 0.6rem 0.9rem; border-radius: 12px;
+      background: var(--surface-subtle); border: 1px solid var(--border); min-width: 112px;
+    }
+    .stat-label { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .stat-val { font-size: 1.25rem; font-weight: 760; font-family: var(--font-mono); color: var(--text); }
+    .stat-val.accent { color: var(--accent); }
+    .stat-val.ok { color: var(--ok); }
+
+    .tabs {
+      display: inline-flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.26rem;
+      border-radius: 13px; background: var(--surface); border: 1px solid var(--border);
+      margin-bottom: 1.2rem;
+    }
+    .tab-btn {
+      padding: 0.44rem 0.88rem; border-radius: 9px; border: 1px solid transparent;
+      background: transparent; color: var(--muted); font-size: 0.84rem; font-weight: 620;
+      font-family: inherit; cursor: pointer; transition: all 0.14s ease;
+    }
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn.active { color: var(--text); background: var(--accent-soft); border-color: var(--accent-border); }
+
+    /* Cards & Grids */
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0.95rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0.85rem; }
+    .card {
+      padding: 1.1rem 1.2rem; border-radius: var(--radius);
+      background: var(--surface); border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 0.68rem;
+    }
+    .card h2 { font-size: 1.06rem; font-weight: 730; color: var(--text); }
+    .card h3 { font-size: 0.94rem; font-weight: 700; color: var(--text); }
+    .card p, .card li { font-size: 0.89rem; color: var(--text-soft); }
+    .card ul { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.25rem; }
+
+    pre.code {
+      padding: 0.85rem 0.95rem; border-radius: 11px;
+      background: var(--code-bg); border: 1px solid var(--border);
+      font-family: var(--font-mono); font-size: 0.8rem; line-height: 1.5;
+      color: var(--text); overflow-x: auto; white-space: pre;
+    }
+    code.inline {
+      font-family: var(--font-mono); font-size: 0.83em;
+      padding: 0.1rem 0.36rem; border-radius: 6px;
+      background: var(--code-bg); border: 1px solid var(--border); color: var(--accent);
+    }
+
+    /* Filter Chips */
+    .chips { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-bottom: 0.9rem; }
+    .chip {
+      padding: 0.32rem 0.72rem; border-radius: 999px;
+      border: 1px solid var(--border); background: var(--surface);
+      color: var(--muted); font-size: 0.79rem; font-weight: 580; font-family: inherit;
+      cursor: pointer; transition: all 0.13s ease;
+    }
+    .chip:hover { color: var(--text); border-color: var(--border-hover); }
+    .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
+
+    /* Quiz Styling */
+    .quiz-options { display: flex; flex-direction: column; gap: 0.48rem; }
+    .quiz-opt {
+      text-align: left; padding: 0.68rem 0.9rem; border-radius: 11px;
+      border: 1px solid var(--border); background: var(--surface-subtle);
+      color: var(--text); font-size: 0.88rem; font-family: inherit; cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    .quiz-opt:hover { border-color: var(--border-hover); background: var(--surface-hover); }
+    .quiz-opt.correct { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); font-weight: 650; }
+    .quiz-opt.wrong { border-color: var(--err); background: var(--err-soft); color: var(--err-text); }
+    .feedback-box {
+      padding: 0.75rem 0.92rem; border-radius: 11px;
+      border: 1px solid var(--border-strong); background: var(--surface-subtle);
+      font-size: 0.86rem; color: var(--text-soft);
+    }
+
+    /* Task Cards */
+    .task-list { display: flex; flex-direction: column; gap: 0.85rem; }
+    .task-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
+    .task-badges { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+
+    /* Live Playground & Simulators */
+    .sim-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.65rem; }
+    .field { display: flex; flex-direction: column; gap: 0.25rem; }
+    .field label { font-size: 0.76rem; font-weight: 650; color: var(--text-soft); }
+    .input, .select, .textarea {
+      width: 100%; border-radius: 10px; border: 1px solid var(--border);
+      background: var(--code-bg); color: var(--text); font-size: 0.86rem;
+      font-family: inherit; padding: 0.48rem 0.72rem; outline: none;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .textarea.code-edit { min-height: 220px; font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.5; resize: vertical; }
+    .console-out {
+      min-height: 110px; padding: 0.75rem 0.9rem; border-radius: 11px;
+      background: #060911; border: 1px solid var(--border-strong);
+      font-family: var(--font-mono); font-size: 0.8rem; color: #86efac;
+      white-space: pre-wrap; overflow-x: auto;
+    }
+
+    .parking-slots {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(76px, 1fr)); gap: 0.45rem;
+    }
+    .slot {
+      padding: 0.5rem 0.35rem; border-radius: 10px; text-align: center;
+      font-family: var(--font-mono); font-size: 0.72rem; font-weight: 650;
+      border: 1px solid var(--border); background: var(--surface-subtle);
+    }
+    .slot.free { border-color: var(--ok-border); background: var(--ok-soft); color: var(--ok); }
+    .slot.busy { border-color: var(--err-border); background: var(--err-soft); color: var(--err-text); }
+
+    /* Visual OOP Diagram */
+    .uml-box {
+      border: 1.5px solid var(--accent-border); border-radius: 12px;
+      background: var(--code-bg); overflow: hidden; font-family: var(--font-mono); font-size: 0.8rem;
+    }
+    .uml-title {
+      padding: 0.48rem 0.8rem; background: var(--accent-soft); border-bottom: 1px solid var(--accent-border);
+      font-weight: 760; text-align: center; color: var(--text);
+    }
+    .uml-sec { padding: 0.55rem 0.8rem; border-bottom: 1px solid var(--border); color: var(--text-soft); }
+    .uml-sec:last-child { border-bottom: 0; }
+
+    footer {
+      margin-top: auto; border-top: 1px solid var(--border); background: var(--surface-subtle);
+      padding: 1.2rem 0; font-size: 0.8rem; color: var(--muted);
+    }
+    footer .container { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <a href="./" class="brand">
+        <img src="./icon.svg" alt="" width="32" height="32" />
+        <span>SOOP Lernseite</span>
+      </a>
+      <div class="head-right">
+        <span id="exam-countdown" class="pill warn">Klausur: 03.02.2027</span>
+        <a href="https://idx-nas.de" class="btn sm">Dashboard</a>
+        <a href="https://lern.idx-nas.de" class="btn sm">GdI</a>
+        <button id="theme-btn" class="btn sm" type="button">Auto</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="container">
+      <section class="hero">
+        <div>
+          <h1>Strukturierte &amp; objektorientierte Programmierung (SOOP)</h1>
+          <p>Interaktiver Klausurtrainer für den <strong>03.02.2027</strong> — aufgebaut exakt nach dem Prüfungsschema:
+            <strong>1. Grundlagen &amp; Ein-/Ausgabe</strong> → <strong>2./3. Schleifen, Funktionen &amp; Logik (Parkhaus, Geldautomat, Gebühren)</strong> → <strong>4. OOP (Klassen, Konstruktoren, Methoden, Autohaus &amp; Parkhaus)</strong>.</p>
+        </div>
+        <div class="stats-row">
+          <div class="stat-card">
+            <div class="stat-label">Quiz gelöst</div>
+            <div id="stat-quiz" class="stat-val accent">0/0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Aufgaben fertig</div>
+            <div id="stat-tasks" class="stat-val ok">0/0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Bis Klausur</div>
+            <div id="stat-days" class="stat-val">-- Tg.</div>
+          </div>
+        </div>
+      </section>
+
+      <nav class="tabs" role="tablist" aria-label="Lernbereiche">
+        <button id="tab-guide" class="tab-btn active" role="tab" aria-selected="true" type="button">1. Grundlagen &amp; OOP-Guide</button>
+        <button id="tab-quiz" class="tab-btn" role="tab" aria-selected="false" type="button">2. Quiz (Was ist richtig?)</button>
+        <button id="tab-tasks" class="tab-btn" role="tab" aria-selected="false" type="button">3. Klausuraufgaben</button>
+        <button id="tab-sim" class="tab-btn" role="tab" aria-selected="false" type="button">4. Parkhaus &amp; Geldautomat</button>
+        <button id="tab-sandbox" class="tab-btn" role="tab" aria-selected="false" type="button">5. Live-Code-Sandbox</button>
+      </nav>
+
+      <!-- ==================================================================
+           TAB 1: GRUNDLAGEN & OOP-GUIDE (Schritt-für-Schritt + UML)
+           ================================================================== -->
+      <section id="panel-guide" style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="grid-3">
+          <article class="card">
+            <span class="pill ok">Aufgabe 1 in der Klausur</span>
+            <h2>Grundgerüst, Variablen &amp; Ein-/Ausgabe</h2>
+            <p>Die erste Aufgabe ist meist ein einfaches Formular/Programm: Werte einlesen, berechnen und sauber ausgeben.</p>
+            <pre class="code">import java.util.Scanner;
+
+public class Formular {
+  public static void main(String[] args) {
+    Scanner sc = new Scanner(System.in);
+    System.out.print("Name: ");
+    String name = sc.nextLine();
+    System.out.print("Alter: ");
+    int alter = sc.nextInt();
+    System.out.println("Hallo " + name + " (" + alter + ")");
+    sc.close();
+  }
+}</pre>
+            <ul>
+              <li><code class="inline">int</code> Ganze Zahlen · <code class="inline">double</code> Kommazahlen</li>
+              <li><code class="inline">boolean</code> true/false · <code class="inline">String</code> Text</li>
+              <li>Strings immer mit <code class="inline">.equals()</code> vergleichen, nie mit <code class="inline">==</code>!</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="pill indigo">Aufgabe 2 &amp; 3</span>
+            <h2>Verzweigungen, Schleifen &amp; Methoden</h2>
+            <p>Hier kommen typische Klausur-Klassiker dran: Tarife/Gebühren berechnen, Menüs mit <code class="inline">switch</code> oder Schein-Stückelung im Geldautomaten.</p>
+            <pre class="code">public static double berechneGebuehr(int stunden) {
+  if (stunden &lt;= 0) return 0.0;
+  if (stunden &lt;= 2) return stunden * 2.0;
+  double summe = 4.0 + (stunden - 2) * 1.5;
+  return Math.min(summe, 15.0); // Tagesmax
+}</pre>
+            <ul>
+              <li><code class="inline">if / else if / else</code> für Tarife &amp; Grenzen</li>
+              <li><code class="inline">for</code> wenn Anzahl bekannt · <code class="inline">while</code> für Menüs</li>
+              <li>Methoden mit <code class="inline">return</code> liefern ein Ergebnis zurück</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="pill warn">Letzte Aufgabe (OOP)</span>
+            <h2>Objektorientierte Programmierung (OOP)</h2>
+            <p>Eine <strong>Klasse</strong> ist der Bauplan (Attribute + Methoden). Mit <code class="inline">new</code> erzeugst du daraus konkrete <strong>Objekte</strong>.</p>
+            <div class="uml-box">
+              <div class="uml-title">Parkhaus</div>
+              <div class="uml-sec">
+                - name : String<br/>
+                - kapazitaet : int<br/>
+                - belegt : int<br/>
+                - preisProStunde : double
+              </div>
+              <div class="uml-sec">
+                + Parkhaus(name, kapazitaet, preis)<br/>
+                + einfahren() : boolean<br/>
+                + ausfahren() : boolean<br/>
+                + getFreiePlaetze() : int<br/>
+                + berechneKosten(std : int) : double
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="grid-2">
+          <article class="card">
+            <h2>Vollständiges OOP-Beispiel 1: Klasse <code class="inline">Parkhaus</code></h2>
+            <pre class="code">public class Parkhaus {
+  private String name;
+  private int kapazitaet;
+  private int belegt;
+  private double preisProStunde;
+
+  // Konstruktor
+  public Parkhaus(String name, int kapazitaet, double preisProStunde) {
+    this.name = name;
+    this.kapazitaet = kapazitaet;
+    this.preisProStunde = preisProStunde;
+    this.belegt = 0;
+  }
+
+  public boolean einfahren() {
+    if (belegt &lt; kapazitaet) {
+      belegt++;
+      return true;
+    }
+    return false; // Parkhaus voll!
+  }
+
+  public boolean ausfahren() {
+    if (belegt &gt; 0) {
+      belegt--;
+      return true;
+    }
+    return false;
+  }
+
+  public int getFreiePlaetze() {
+    return kapazitaet - belegt;
+  }
+
+  public double berechneKosten(int stunden) {
+    if (stunden &lt;= 0) return 0.0;
+    return stunden * preisProStunde;
+  }
+}</pre>
+          </article>
+
+          <article class="card">
+            <h2>Vollständiges OOP-Beispiel 2: <code class="inline">Auto</code> &amp; <code class="inline">Autohaus</code></h2>
+            <pre class="code">import java.util.ArrayList;
+
+public class Auto {
+  private String marke;
+  private double preis;
+  private boolean verkauft;
+
+  public Auto(String marke, double preis) {
+    this.marke = marke;
+    this.preis = preis;
+    this.verkauft = false;
+  }
+  public double getPreis() { return preis; }
+  public boolean isVerkauft() { return verkauft; }
+  public void verkaufen() { this.verkauft = true; }
+}
+
+public class Autohaus {
+  private ArrayList&lt;Auto&gt; bestand = new ArrayList&lt;&gt;();
+
+  public void aufnehmen(Auto a) {
+    bestand.add(a);
+  }
+
+  public int anzahlVerfuegbar() {
+    int count = 0;
+    for (Auto a : bestand) {
+      if (!a.isVerkauft()) count++;
+    }
+    return count;
+  }
+}</pre>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: QUIZ (Was ist richtig? Wie programmiert man das?)
+           ================================================================== -->
+      <section id="panel-quiz" hidden>
+        <div class="chips" id="quiz-filters"></div>
+        <div class="card" id="quiz-card">
+          <div class="task-head">
+            <span id="quiz-meta" class="pill indigo">Frage</span>
+            <button id="quiz-reset-btn" class="btn sm" type="button">Fortschritt zurücksetzen</button>
+          </div>
+          <h2 id="quiz-question">Lade Frage…</h2>
+          <pre id="quiz-code" class="code" hidden></pre>
+          <div id="quiz-options" class="quiz-options"></div>
+          <div id="quiz-feedback" class="feedback-box" hidden></div>
+          <div class="task-head">
+            <button id="quiz-prev-btn" class="btn sm" type="button">← Vorherige</button>
+            <button id="quiz-next-btn" class="btn sm primary" type="button">Nächste Frage →</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: KLAUSURAUFGABEN (mit Hinweis & Musterlösung)
+           ================================================================== -->
+      <section id="panel-tasks" hidden>
+        <div class="chips" id="task-filters"></div>
+        <div id="tasks-list" class="task-list"></div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 4: INTERAKTIVE SIMULATOREN (Parkhaus & Geldautomat)
+           ================================================================== -->
+      <section id="panel-sim" hidden>
+        <div class="grid-2">
+          <!-- Parkhaus Simulator -->
+          <article class="card">
+            <div class="task-head">
+              <h2>Parkhaus-Simulator (OOP live)</h2>
+              <span id="pk-status-pill" class="pill ok">12 / 12 frei</span>
+            </div>
+            <p>Teste die Methoden <code class="inline">einfahren()</code>, <code class="inline">ausfahren()</code> und <code class="inline">berechneKosten()</code> genau wie in der Klausuraufgabe.</p>
+            <div class="sim-grid">
+              <div class="field">
+                <label for="pk-tariff">Tarif / Fahrzeugtyp</label>
+                <select id="pk-tariff" class="select">
+                  <option value="2.0">PKW (2,00 € / Std.)</option>
+                  <option value="1.0">Motorrad (1,00 € / Std.)</option>
+                  <option value="3.5">Transporter (3,50 € / Std.)</option>
+                  <option value="1.5">E-Auto mit Ladebonus (1,50 € / Std.)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="pk-hours">Parkdauer (Stunden)</label>
+                <input id="pk-hours" class="input" type="number" min="1" max="48" value="3" />
+              </div>
+            </div>
+            <div class="head-right">
+              <button id="pk-in-btn" class="btn ok sm" type="button">einfahren()</button>
+              <button id="pk-out-btn" class="btn sm" type="button">ausfahren()</button>
+              <button id="pk-fee-btn" class="btn primary sm" type="button">berechneKosten()</button>
+            </div>
+            <div id="pk-slots" class="parking-slots"></div>
+            <div id="pk-console" class="console-out">// Parkhaus bereit. Klicke auf eine Methode…</div>
+          </article>
+
+          <!-- Geldautomat Simulator -->
+          <article class="card">
+            <div class="task-head">
+              <h2>Geldautomat-Simulator (Modulo &amp; Gebühren)</h2>
+              <span id="atm-bal-pill" class="pill indigo">Kontostand: 500,00 €</span>
+            </div>
+            <p>Berechnet die optimale Schein-Stückelung (100 €, 50 €, 20 €, 10 €, 5 €) mit Ganzzahl-Division <code class="inline">/</code> und Modulo <code class="inline">%</code>.</p>
+            <div class="sim-grid">
+              <div class="field">
+                <label for="atm-amount">Auszahlungsbetrag (€)</label>
+                <input id="atm-amount" class="input" type="number" min="5" step="5" value="185" />
+              </div>
+              <div class="field">
+                <label for="atm-bank">Automatentyp</label>
+                <select id="atm-bank" class="select">
+                  <option value="0">Hausbank (0,00 € Gebühr)</option>
+                  <option value="3.95">Fremdbank (3,95 € Gebühr)</option>
+                  <option value="5.00">Ausland / Express (5,00 € Gebühr)</option>
+                </select>
+              </div>
+            </div>
+            <div class="head-right">
+              <button id="atm-run-btn" class="btn primary sm" type="button">Auszahlen &amp; Stückeln</button>
+              <button id="atm-reset-btn" class="btn sm" type="button">Konto auf 500 €</button>
+            </div>
+            <div id="atm-console" class="console-out">// Gib einen Betrag ein (z. B. 185 €) und starte…</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 5: LIVE-CODE-SANDBOX (wie W3Schools im Browser testen)
+           ================================================================== -->
+      <section id="panel-sandbox" hidden>
+        <div class="card">
+          <div class="task-head">
+            <h2>Live-Code-Sandbox (JavaScript-Syntax zum direkten Testen)</h2>
+            <div class="head-right">
+              <select id="sb-preset" class="select" style="width:auto;">
+                <option value="parkhaus">Vorlage: Klasse Parkhaus (OOP)</option>
+                <option value="autohaus">Vorlage: Autohaus &amp; Auto (OOP)</option>
+                <option value="geldautomat">Vorlage: Geldautomat (Modulo)</option>
+                <option value="gebuehren">Vorlage: Gebührenrechner (Funktion)</option>
+              </select>
+              <button id="sb-run-btn" class="btn ok sm" type="button">▶ Code ausführen</button>
+            </div>
+          </div>
+          <p>Hier kannst du sofort Klassen, Konstruktoren, Methoden, Schleifen und <code class="inline">if/else</code>-Logik live ausführen und das Ergebnis direkt in der Konsole sehen (die OOP-Denkweise ist identisch zu Java).</p>
+          <textarea id="sb-code" class="textarea code-edit" spellcheck="false" aria-label="Code-Editor"></textarea>
+          <div id="sb-console" class="console-out">// Konsolenausgabe erscheint hier…</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>soop.idx-nas.de · Prüfungstrainer für Verwaltungsinformatik / E-Government (SOOP)</span>
+      <a href="https://idx-nas.de">Zurück zum Dashboard</a>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      const QUIZ_DONE_KEY = "soop_quiz_done_v1";
+      const TASKS_DONE_KEY = "soop_tasks_done_v1";
+      const THEME_KEY = "dashboardTheme";
+
+      // Theme sync (IDX cookie + localStorage)
+      const lightMedia = window.matchMedia("(prefers-color-scheme: light)");
+      const themeBtn = document.getElementById("theme-btn");
+      function getTheme() {
+        try {
+          const cm = document.cookie.match(/(?:^|;\s*)idxTheme=(auto|dark|light)(?:;|$)/);
+          if (cm && cm[1]) return cm[1];
+          const s = localStorage.getItem(THEME_KEY);
+          if (s === "light" || s === "dark" || s === "auto") return s;
+        } catch {}
+        return "auto";
+      }
+      function applyTheme(t) {
+        const valid = (t === "light" || t === "dark" || t === "auto") ? t : "auto";
+        document.documentElement.dataset.theme = valid;
+        const isLight = valid === "light" || (valid === "auto" && lightMedia.matches);
+        const meta = document.getElementById("theme-color-meta");
+        if (meta) meta.setAttribute("content", isLight ? "#f4f7fb" : "#0b0f19");
+        themeBtn.textContent = { auto: "Auto", dark: "Dunkel", light: "Hell" }[valid];
+      }
+      function persistTheme(t) {
+        try { localStorage.setItem(THEME_KEY, t); } catch {}
+        try {
+          const host = window.location.hostname;
+          const isIdx = host === "idx-nas.de" || host.endsWith(".idx-nas.de");
+          const sec = window.location.protocol === "https:" ? "; Secure" : "";
+          const dom = isIdx ? "; Domain=.idx-nas.de" : "";
+          document.cookie = `idxTheme=${t}; Path=/; Max-Age=31536000; SameSite=Lax${dom}${sec}`;
+        } catch {}
+        applyTheme(t);
+      }
+      themeBtn.addEventListener("click", () => {
+        const order = ["auto", "dark", "light"];
+        persistTheme(order[(order.indexOf(getTheme()) + 1) % order.length]);
+      });
+      lightMedia.addEventListener("change", () => { if (getTheme() === "auto") applyTheme("auto"); });
+
+      // Exam Countdown (03.02.2027)
+      function updateCountdown() {
+        const exam = new Date("2027-02-03T09:00:00+01:00");
+        const diffDays = Math.max(0, Math.ceil((exam.getTime() - Date.now()) / 86400000));
+        document.getElementById("stat-days").textContent = `${diffDays} Tg.`;
+        document.getElementById("exam-countdown").textContent = `Klausur: 03.02.2027 (${diffDays} Tage)`;
+      }
+
+      // Tabs
+      const tabNames = ["guide", "quiz", "tasks", "sim", "sandbox"];
+      tabNames.forEach((name) => {
+        document.getElementById(`tab-${name}`).addEventListener("click", () => {
+          tabNames.forEach((t) => {
+            const on = t === name;
+            document.getElementById(`tab-${t}`).classList.toggle("active", on);
+            document.getElementById(`tab-${t}`).setAttribute("aria-selected", String(on));
+            document.getElementById(`panel-${t}`).hidden = !on;
+          });
+        });
+      });
+
+      // LocalStorage helpers
+      function loadSet(k) {
+        try { return new Set(JSON.parse(localStorage.getItem(k) || "[]")); } catch { return new Set(); }
+      }
+      function saveSet(k, s) {
+        try { localStorage.setItem(k, JSON.stringify([...s])); } catch {}
+      }
+      let quizDone = loadSet(QUIZ_DONE_KEY);
+      let tasksDone = loadSet(TASKS_DONE_KEY);
+
+      // ======================================================================
+      // QUIZ DATA (14 gezielte Klausurfragen: Grundlagen, Funktionen, OOP)
+      // ======================================================================
+      const QUIZ = [
+        { id: "q1", cat: "Grundlagen", q: "Welcher Datentyp ist in Java für einen Geldbetrag wie 12,50 € am ehesten geeignet?", code: "", opts: ["int", "double", "boolean", "char"], ans: 1, exp: "Kommazahlen wie Preise speichert man in der Klausur mit double (oder in Cent als int, um Rundungsfehler zu vermeiden)." },
+        { id: "q2", cat: "Grundlagen", q: "Wie vergleicht man zwei String-Variablen a und b in Java richtig auf gleichen Inhalt?", code: 'String a = "PKW";\nString b = "PKW";', opts: ["a == b", "a = b", "a.equals(b)", "equals(a, b)"], ans: 2, exp: "== vergleicht bei Strings nur die Speicheradresse (Referenz). Für den Textinhalt immer a.equals(b) verwenden." },
+        { id: "q3", cat: "Grundlagen", q: "Was gibt 185 % 50 in Java aus?", code: "int rest = 185 % 50;", opts: ["3", "35", "3.7", "50"], ans: 1, exp: "Der Modulo-Operator % liefert den Divisionsrest: 3 * 50 = 150, Rest bis 185 ist 35." },
+        { id: "q4", cat: "Funktionen", q: "Welcher Rückgabetyp passt zu einer Methode, die nur etwas auf der Konsole ausgibt?", code: "public static ____ druckeQuittung(double betrag)", opts: ["void", "double", "String", "return"], ans: 0, exp: "Wenn eine Methode keinen Wert mit return zurückgibt, lautet ihr Rückgabetyp void." },
+        { id: "q5", cat: "Funktionen", q: "Was passiert in einer switch-Anweisung, wenn man break; vergisst?", code: "switch (wahl) {\n  case 1: System.out.println(\"A\");\n  case 2: System.out.println(\"B\"); break;\n}", opts: ["Syntaxfehler beim Kompilieren", "Fall-Through: Es wird auch case 2 ausgeführt", "Das Programm bricht ab", "Nichts"], ans: 1, exp: "Ohne break läuft die Ausführung einfach in den nächsten case weiter (Fall-Through)." },
+        { id: "q6", cat: "Funktionen", q: "Welche Schleife eignet sich am besten, um alle Elemente einer ArrayList<Auto> durchzugehen?", code: "", opts: ["for (Auto a : autos)", "if (Auto a : autos)", "switch (autos)", "try (Auto a : autos)"], ans: 0, exp: "Die erweiterte for-each-Schleife for (Auto a : autos) ist kurz, lesbar und fehlerfrei." },
+        { id: "q7", cat: "Funktionen", q: "Was liefert die Methode bei stunden = 5?", code: "static double kosten(int h) {\n  if (h <= 2) return 4.0;\n  return 4.0 + (h - 2) * 1.5;\n}", opts: ["4.0", "7.5", "8.5", "11.5"], ans: 2, exp: "5 > 2, also 4.0 + (5 - 2) * 1.5 = 4.0 + 4.5 = 8.5." },
+        { id: "q8", cat: "OOP", q: "Wozu dient das Schlüsselwort private vor Attributen wie private int belegt;?", code: "", opts: ["Das Attribut darf nur einmal geändert werden", "Kapselung: Zugriff nur innerhalb derselben Klasse", "Es wird nur im RAM gespeichert", "Die Klasse kann nicht mehr mit new erzeugt werden"], ans: 1, exp: "Datenkapselung (Information Hiding): Externe Klassen sollen Werte nur über kontrollierte Methoden (Getter/Setter) lesen oder ändern." },
+        { id: "q9", cat: "OOP", q: "Woran erkennt man einen Konstruktor in Java?", code: "public Parkhaus(int kapazitaet) {\n  this.kapazitaet = kapazitaet;\n}", opts: ["Er heißt exakt wie die Klasse und hat keinen Rückgabetyp", "Er beginnt immer mit void", "Er muss static sein", "Er darf keine Parameter haben"], ans: 0, exp: "Ein Konstruktor trägt den exakten Klassennamen und hat keinen Rückgabetyp (auch kein void!)." },
+        { id: "q10", cat: "OOP", q: "Was bewirkt this.name = name; im Konstruktor?", code: "", opts: ["Löscht den Parameter", "Unterscheidet das Objekt-Attribut (this.name) vom Parameter (name)", "Ruft eine Oberklasse auf", "Erstellt eine Kopie der Klasse"], ans: 1, exp: "this referenziert das aktuelle Objekt. Damit wird dem Attribut name der übergebene Parameterwert zugewiesen." },
+        { id: "q11", cat: "OOP", q: "Ist dieser Code für einfahren() in einem Parkhaus sicher?", code: "public boolean einfahren() {\n  belegt++;\n  return true;\n}", opts: ["Ja, komplett richtig", "Nein, es fehlt die Prüfung if (belegt < kapazitaet)", "Nein, public muss private sein", "Nein, return darf nicht true sein"], ans: 1, exp: "Ohne Prüfung könnte belegt größer als kapazitaet werden — es gäbe dann negative freie Plätze!" },
+        { id: "q12", cat: "OOP", q: "Wie erzeugt man ein Objekt der Klasse Parkhaus mit 50 Plätzen?", code: "", opts: ["Parkhaus p = Parkhaus(50);", "Parkhaus p = new Parkhaus(50);", "new p = Parkhaus(50);", "Parkhaus p = create(50);"], ans: 1, exp: "In Java werden Objekte immer mit dem Schlüsselwort new und dem Konstruktoraufruf erzeugt." },
+        { id: "q13", cat: "OOP", q: "Welche Methode gibt die Anzahl der freien Plätze korrekt zurück?", code: "", opts: ["return belegt - kapazitaet;", "return kapazitaet - belegt;", "return kapazitaet + belegt;", "return this.belegt;"], ans: 1, exp: "Freie Plätze = Gesamtkapazität minus aktuell belegte Plätze." },
+        { id: "q14", cat: "OOP", q: "In einer Klasse Autohaus willst du ein Auto aus der ArrayList<Auto> als verkauft markieren. Welcher Weg entspricht gutem OOP?", code: "", opts: ["auto.verkauft = true; von außen direkt setzen", "auto.verkaufen(); aufrufen (Methode der Klasse Auto)", "Eine neue Klasse Verkauft anlegen", "Das ganze Autohaus löschen"], ans: 1, exp: "Nach dem OOP-Prinzip der Kapselung ändert ein Objekt seinen eigenen Zustand über eine eigene Methode (z. B. verkaufen())." },
+      ];
+
+      let quizCat = "Alle";
+      let quizIdx = 0;
+
+      function getFilteredQuiz() {
+        return quizCat === "Alle" ? QUIZ : QUIZ.filter((q) => q.cat === quizCat);
+      }
+
+      function renderQuizFilters() {
+        const wrap = document.getElementById("quiz-filters"); wrap.textContent = "";
+        ["Alle", "Grundlagen", "Funktionen", "OOP"].forEach((c) => {
+          const b = document.createElement("button"); b.type = "button";
+          b.className = "chip" + (quizCat === c ? " active" : ""); b.textContent = c;
+          b.addEventListener("click", () => { quizCat = c; quizIdx = 0; renderQuizFilters(); renderQuizCard(); });
+          wrap.appendChild(b);
+        });
+      }
+
+      function renderQuizCard() {
+        const list = getFilteredQuiz();
+        if (!list.length) return;
+        if (quizIdx >= list.length) quizIdx = 0;
+        if (quizIdx < 0) quizIdx = list.length - 1;
+        const item = list[quizIdx];
+        document.getElementById("quiz-meta").textContent = `${item.cat} · Frage ${quizIdx + 1} / ${list.length}`;
+        document.getElementById("quiz-question").textContent = item.q;
+        const codeEl = document.getElementById("quiz-code");
+        if (item.code) { codeEl.textContent = item.code; codeEl.hidden = false; } else { codeEl.hidden = true; }
+        const fb = document.getElementById("quiz-feedback"); fb.hidden = true; fb.textContent = "";
+
+        const optsWrap = document.getElementById("quiz-options"); optsWrap.textContent = "";
+        item.opts.forEach((opt, i) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "quiz-opt"; b.textContent = opt;
+          b.addEventListener("click", () => {
+            const all = optsWrap.querySelectorAll(".quiz-opt");
+            all.forEach((x) => x.disabled = true);
+            if (i === item.ans) {
+              b.classList.add("correct");
+              fb.textContent = `✓ Richtig! ${item.exp}`;
+              quizDone.add(item.id);
+              saveSet(QUIZ_DONE_KEY, quizDone);
+              updateStats();
+            } else {
+              b.classList.add("wrong");
+              all[item.ans].classList.add("correct");
+              fb.textContent = `✕ Nicht ganz. ${item.exp}`;
+            }
+            fb.hidden = false;
+          });
+          optsWrap.appendChild(b);
+        });
+      }
+
+      document.getElementById("quiz-prev-btn").addEventListener("click", () => { quizIdx--; renderQuizCard(); });
+      document.getElementById("quiz-next-btn").addEventListener("click", () => { quizIdx++; renderQuizCard(); });
+      document.getElementById("quiz-reset-btn").addEventListener("click", () => {
+        quizDone.clear(); saveSet(QUIZ_DONE_KEY, quizDone); updateStats(); renderQuizCard();
+      });
+
+      // ======================================================================
+      // KLAUSURAUFGABEN (8 praxisnahe Aufgaben von leicht bis OOP)
+      // ======================================================================
+      const TASKS = [
+        {
+          id: "t1", level: "Aufgabe 1 (Leicht)", cat: "Grundlagen",
+          title: "Kundenformular & Preisberechnung",
+          prompt: "Lies per Scanner Artikelname, Stückpreis (double) und Menge (int) ein. Berechne Gesamtpreis inkl. 19 % MwSt. und gib eine formatierte Zusammenfassung aus.",
+          hint: "Nutze sc.nextLine() für Text, sc.nextDouble() für den Preis und sc.nextInt() für die Menge. Formel: netto = preis * menge; brutto = netto * 1.19;",
+          solution: `import java.util.Scanner;\n\npublic class Bestellformular {\n  public static void main(String[] args) {\n    Scanner sc = new Scanner(System.in);\n    System.out.print("Artikel: ");\n    String artikel = sc.nextLine();\n    System.out.print("Einzelpreis: ");\n    double preis = sc.nextDouble();\n    System.out.print("Menge: ");\n    int menge = sc.nextInt();\n    double brutto = preis * menge * 1.19;\n    System.out.printf("%dx %s = %.2f EUR (inkl. MwSt.)%n", menge, artikel, brutto);\n    sc.close();\n  }\n}`
+        },
+        {
+          id: "t2", level: "Aufgabe 1 (Leicht)", cat: "Grundlagen",
+          title: "Altersprüfung & Rabatt-Formular",
+          prompt: "Frage nach Alter (int) und ob die Person Student ist (boolean). Bis 17 Jahre oder als Student gibt es 20 % Rabatt auf einen Eintrittspreis von 12,00 €.",
+          hint: "Kombiniere beide Bedingungen mit dem logischen ODER (||): if (alter <= 17 || istStudent).",
+          solution: `public static double berechneEintritt(int alter, boolean istStudent) {\n  double basis = 12.0;\n  if (alter <= 17 || istStudent) {\n    return basis * 0.8;\n  }\n  return basis;\n}`
+        },
+        {
+          id: "t3", level: "Aufgabe 2 (Mittel)", cat: "Funktionen",
+          title: "Gebührenrechner mit Tagesmaximum",
+          prompt: "Schreibe eine Methode berechneGebuehr(int stunden, boolean istStammkunde): Erste Stunde 3,00 €, jede weitere 2,00 €, maximal 14,00 €. Stammkunden erhalten 10 % Rabatt.",
+          hint: "Rechne zuerst die normale Gebühr, begrenze sie mit Math.min(betrag, 14.0) und ziehe danach ggf. 10 % ab.",
+          solution: `public static double berechneGebuehr(int stunden, boolean istStammkunde) {\n  if (stunden <= 0) return 0.0;\n  double betrag = 3.0 + (stunden - 1) * 2.0;\n  if (betrag > 14.0) betrag = 14.0;\n  if (istStammkunde) betrag *= 0.9;\n  return betrag;\n}`
+        },
+        {
+          id: "t4", level: "Aufgabe 2/3 (Mittel)", cat: "Funktionen",
+          title: "Geldautomat: Schein-Stückelung",
+          prompt: "Schreibe eine Methode stueckeln(int betrag), die prüft ob der Betrag durch 5 teilbar und > 0 ist, und ihn dann in möglichst wenige 100-, 50-, 20-, 10- und 5-Euro-Scheine zerlegt.",
+          hint: "Speichere die Scheine in einem Array int[] scheine = {100, 50, 20, 10, 5}; und arbeite in einer Schleife mit betrag / s und betrag %= s.",
+          solution: `public static void stueckeln(int betrag) {\n  if (betrag <= 0 || betrag % 5 != 0) {\n    System.out.println("Ungültiger Betrag (nur Vielfache von 5).");\n    return;\n  }\n  int[] scheine = {100, 50, 20, 10, 5};\n  for (int s : scheine) {\n    int anzahl = betrag / s;\n    betrag = betrag % s;\n    if (anzahl > 0) {\n      System.out.println(anzahl + " x " + s + " EUR");\n    }\n  }\n}`
+        },
+        {
+          id: "t5", level: "Aufgabe 3 (Mittel)", cat: "Funktionen",
+          title: "Währungs- & Gebühren-Menü (switch)",
+          prompt: "Baue ein Konsolenmenü mit 4 Optionen: 1) EUR→USD (1.08), 2) EUR→CHF (0.95), 3) EUR→GBP (0.85), 4) Beenden. Addiere bei jeder Umrechnung 1,5 % Gebühr.",
+          hint: "Nutze eine while-Schleife mit einem switch (wahl) darin. Case 4 beendet die Schleife.",
+          solution: `public static double umrechnen(double eur, int wahl) {\n  double faktor = switch (wahl) {\n    case 1 -> 1.08;\n    case 2 -> 0.95;\n    case 3 -> 0.85;\n    default -> 0.0;\n  };\n  double betragNachGebuehr = eur * 0.985; // 1,5 % Gebühr\n  return betragNachGebuehr * faktor;\n}`
+        },
+        {
+          id: "t6", level: "Aufgabe 4 (OOP)", cat: "OOP",
+          title: "Klasse Parkhaus (komplett)",
+          prompt: "Erstelle die Klasse Parkhaus mit name, kapazitaet, belegt, preisProStunde. Implementiere Konstruktor, einfahren(), ausfahren(), getFreiePlaetze() und berechneKosten(int stunden).",
+          hint: "Prüfe bei einfahren() ob belegt < kapazitaet, und bei ausfahren() ob belegt > 0. Gib jeweils boolean zurück.",
+          solution: `public class Parkhaus {\n  private String name;\n  private int kapazitaet;\n  private int belegt;\n  private double preisProStunde;\n\n  public Parkhaus(String name, int kapazitaet, double preisProStunde) {\n    this.name = name;\n    this.kapazitaet = kapazitaet;\n    this.preisProStunde = preisProStunde;\n    this.belegt = 0;\n  }\n  public boolean einfahren() {\n    if (belegt < kapazitaet) { belegt++; return true; }\n    return false;\n  }\n  public boolean ausfahren() {\n    if (belegt > 0) { belegt--; return true; }\n    return false;\n  }\n  public int getFreiePlaetze() { return kapazitaet - belegt; }\n  public double berechneKosten(int stunden) {\n    return stunden <= 0 ? 0.0 : stunden * preisProStunde;\n  }\n}`
+        },
+        {
+          id: "t7", level: "Aufgabe 4 (OOP)", cat: "OOP",
+          title: "Klasse Auto & Autohaus",
+          prompt: "Erstelle eine Klasse Auto (marke, baujahr, preis, verkauft) und eine Klasse Autohaus mit ArrayList<Auto>. Schreibe Methoden zum Hinzufügen, Suchen nach Marke und Berechnen des Gesamtwerts aller verfügbaren Autos.",
+          hint: "Nutze in Autohaus eine for-each-Schleife über bestand und prüfe if (!a.isVerkauft()).",
+          solution: `import java.util.ArrayList;\n\npublic class Autohaus {\n  private ArrayList<Auto> bestand = new ArrayList<>();\n\n  public void aufnehmen(Auto a) { bestand.add(a); }\n\n  public double gesamtwertVerfuegbar() {\n    double summe = 0.0;\n    for (Auto a : bestand) {\n      if (!a.isVerkauft()) summe += a.getPreis();\n    }\n    return summe;\n  }\n}`
+        },
+        {
+          id: "t8", level: "Aufgabe 4 (OOP)", cat: "OOP",
+          title: "Klasse Bankkonto (Geldautomat)",
+          prompt: "Implementiere Bankkonto (inhaber, kontostand, dispo). Schreibe einzahlen(double betrag) und abheben(double betrag) — Abheben ist nur erlaubt, solange der neue Stand >= -dispo bleibt.",
+          hint: "if (betrag > 0 && kontostand - betrag >= -dispo) { kontostand -= betrag; return true; }",
+          solution: `public class Bankkonto {\n  private String inhaber;\n  private double kontostand;\n  private double dispo;\n\n  public Bankkonto(String inhaber, double start, double dispo) {\n    this.inhaber = inhaber;\n    this.kontostand = start;\n    this.dispo = dispo;\n  }\n  public boolean einzahlen(double betrag) {\n    if (betrag <= 0) return false;\n    kontostand += betrag;\n    return true;\n  }\n  public boolean abheben(double betrag) {\n    if (betrag > 0 && kontostand - betrag >= -dispo) {\n      kontostand -= betrag;\n      return true;\n    }\n    return false;\n  }\n  public double getKontostand() { return kontostand; }\n}`
+        },
+      ];
+
+      let taskCat = "Alle";
+      function renderTaskFilters() {
+        const wrap = document.getElementById("task-filters"); wrap.textContent = "";
+        ["Alle", "Grundlagen", "Funktionen", "OOP"].forEach((c) => {
+          const b = document.createElement("button"); b.type = "button";
+          b.className = "chip" + (taskCat === c ? " active" : ""); b.textContent = c;
+          b.addEventListener("click", () => { taskCat = c; renderTaskFilters(); renderTasks(); });
+          wrap.appendChild(b);
+        });
+      }
+
+      function renderTasks() {
+        const wrap = document.getElementById("tasks-list"); wrap.textContent = "";
+        const list = taskCat === "Alle" ? TASKS : TASKS.filter((t) => t.cat === taskCat);
+        list.forEach((t) => {
+          const card = document.createElement("article"); card.className = "card";
+          const head = document.createElement("div"); head.className = "task-head";
+          const badges = document.createElement("div"); badges.className = "task-badges";
+          const b1 = document.createElement("span"); b1.className = "pill indigo"; b1.textContent = t.level;
+          const b2 = document.createElement("span"); b2.className = "pill"; b2.textContent = t.cat;
+          badges.append(b1, b2);
+
+          const doneBtn = document.createElement("button"); doneBtn.type = "button";
+          const isDone = tasksDone.has(t.id);
+          doneBtn.className = "btn sm" + (isDone ? " ok" : "");
+          doneBtn.textContent = isDone ? "✓ Erledigt" : "Als erledigt markieren";
+          doneBtn.addEventListener("click", () => {
+            if (tasksDone.has(t.id)) tasksDone.delete(t.id); else tasksDone.add(t.id);
+            saveSet(TASKS_DONE_KEY, tasksDone); updateStats(); renderTasks();
+          });
+          head.append(badges, doneBtn);
+
+          const h2 = document.createElement("h2"); h2.textContent = t.title;
+          const p = document.createElement("p"); p.textContent = t.prompt;
+
+          const actRow = document.createElement("div"); actRow.className = "head-right";
+          const hintBox = document.createElement("div"); hintBox.className = "feedback-box"; hintBox.hidden = true; hintBox.textContent = `Hinweis: ${t.hint}`;
+          const solBox = document.createElement("pre"); solBox.className = "code"; solBox.hidden = true; solBox.textContent = t.solution;
+
+          const hBtn = document.createElement("button"); hBtn.type = "button"; hBtn.className = "btn sm"; hBtn.textContent = "Hinweis anzeigen";
+          hBtn.addEventListener("click", () => { hintBox.hidden = !hintBox.hidden; hBtn.textContent = hintBox.hidden ? "Hinweis anzeigen" : "Hinweis ausblenden"; });
+          const sBtn = document.createElement("button"); sBtn.type = "button"; sBtn.className = "btn sm primary"; sBtn.textContent = "Musterlösung zeigen";
+          sBtn.addEventListener("click", () => { solBox.hidden = !solBox.hidden; sBtn.textContent = solBox.hidden ? "Musterlösung zeigen" : "Musterlösung ausblenden"; });
+          actRow.append(hBtn, sBtn);
+
+          card.append(head, h2, p, actRow, hintBox, solBox);
+          wrap.appendChild(card);
+        });
+      }
+
+      // ======================================================================
+      // SIMULATOR 1: PARKHAUS
+      // ======================================================================
+      const PK_CAP = 12;
+      let pkBelegt = 0;
+      function renderParking() {
+        const free = PK_CAP - pkBelegt;
+        const pill = document.getElementById("pk-status-pill");
+        pill.textContent = `${free} / ${PK_CAP} frei`;
+        pill.className = "pill " + (free === 0 ? "warn" : "ok");
+        const grid = document.getElementById("pk-slots"); grid.textContent = "";
+        for (let i = 1; i <= PK_CAP; i++) {
+          const d = document.createElement("div");
+          const busy = i <= pkBelegt;
+          d.className = "slot " + (busy ? "busy" : "free");
+          d.textContent = `P${i}\n${busy ? "BELEGT" : "FREI"}`;
+          grid.appendChild(d);
+        }
+      }
+      function pkLog(msg) { document.getElementById("pk-console").textContent = msg; }
+      document.getElementById("pk-in-btn").addEventListener("click", () => {
+        if (pkBelegt < PK_CAP) {
+          pkBelegt++;
+          renderParking();
+          pkLog(`parkhaus.einfahren() -> true\nAktuell belegt: ${pkBelegt}, frei: ${PK_CAP - pkBelegt}`);
+        } else {
+          pkLog(`parkhaus.einfahren() -> false\nParkhaus ist voll! (${pkBelegt}/${PK_CAP})`);
+        }
+      });
+      document.getElementById("pk-out-btn").addEventListener("click", () => {
+        if (pkBelegt > 0) {
+          pkBelegt--;
+          renderParking();
+          pkLog(`parkhaus.ausfahren() -> true\nAktuell belegt: ${pkBelegt}, frei: ${PK_CAP - pkBelegt}`);
+        } else {
+          pkLog(`parkhaus.ausfahren() -> false\nParkhaus ist bereits leer.`);
+        }
+      });
+      document.getElementById("pk-fee-btn").addEventListener("click", () => {
+        const rate = Number(document.getElementById("pk-tariff").value) || 2;
+        const hrs = Math.max(0, Number(document.getElementById("pk-hours").value) || 0);
+        const total = rate * hrs;
+        pkLog(`parkhaus.berechneKosten(${hrs}) -> ${total.toFixed(2).replace(".", ",")} EUR\n(${hrs} Std. x ${rate.toFixed(2).replace(".", ",")} EUR)`);
+      });
+
+      // ======================================================================
+      // SIMULATOR 2: GELDAUTOMAT
+      // ======================================================================
+      let atmBalance = 500.0;
+      function updateAtmPill() {
+        document.getElementById("atm-bal-pill").textContent = `Kontostand: ${atmBalance.toFixed(2).replace(".", ",")} €`;
+      }
+      document.getElementById("atm-reset-btn").addEventListener("click", () => {
+        atmBalance = 500.0; updateAtmPill();
+        document.getElementById("atm-console").textContent = "// Kontostand zurückgesetzt auf 500,00 EUR.";
+      });
+      document.getElementById("atm-run-btn").addEventListener("click", () => {
+        let betrag = Math.floor(Number(document.getElementById("atm-amount").value) || 0);
+        const fee = Number(document.getElementById("atm-bank").value) || 0;
+        const out = document.getElementById("atm-console");
+        if (betrag <= 0 || betrag % 5 !== 0) {
+          out.textContent = "Fehler: Betrag muss > 0 und durch 5 teilbar sein!";
+          return;
+        }
+        const total = betrag + fee;
+        if (total > atmBalance) {
+          out.textContent = `Nicht genügend Guthaben!\nBenötigt: ${total.toFixed(2).replace(".", ",")} € (inkl. ${fee.toFixed(2).replace(".", ",")} € Gebühr)\nVerfügbar: ${atmBalance.toFixed(2).replace(".", ",")} €`;
+          return;
+        }
+        atmBalance -= total;
+        updateAtmPill();
+        const lines = [`Auszahlung erfolgreich: ${betrag} € (Gebühr: ${fee.toFixed(2).replace(".", ",")} €)`];
+        for (const s of [100, 50, 20, 10, 5]) {
+          const n = Math.floor(betrag / s);
+          betrag = betrag % s;
+          if (n > 0) lines.push(`  ${n} x ${s} €-Schein`);
+        }
+        lines.push(`Neuer Kontostand: ${atmBalance.toFixed(2).replace(".", ",")} €`);
+        out.textContent = lines.join("\n");
+      });
+
+      // ======================================================================
+      // LIVE CODE SANDBOX (safe local execution with captured console.log)
+      // ======================================================================
+      const PRESETS = {
+        parkhaus: `class Parkhaus {\n  constructor(name, kapazitaet, preisProStunde) {\n    this.name = name;\n    this.kapazitaet = kapazitaet;\n    this.belegt = 0;\n    this.preisProStunde = preisProStunde;\n  }\n  einfahren() {\n    if (this.belegt < this.kapazitaet) {\n      this.belegt++;\n      return true;\n    }\n    return false;\n  }\n  getFreiePlaetze() {\n    return this.kapazitaet - this.belegt;\n  }\n  berechneKosten(stunden) {\n    return stunden * this.preisProStunde;\n  }\n}\n\nconst ph = new Parkhaus("Ratingen Zentrum", 5, 2.5);\nconsole.log("Einfahrt 1:", ph.einfahren());\nconsole.log("Einfahrt 2:", ph.einfahren());\nconsole.log("Freie Plätze:", ph.getFreiePlaetze());\nconsole.log("Kosten für 4 Std.:", ph.berechneKosten(4), "EUR");`,
+        autohaus: `class Auto {\n  constructor(marke, preis) {\n    this.marke = marke;\n    this.preis = preis;\n    this.verkauft = false;\n  }\n  verkaufen() { this.verkauft = true; }\n}\n\nclass Autohaus {\n  constructor(name) {\n    this.name = name;\n    this.bestand = [];\n  }\n  aufnehmen(auto) { this.bestand.push(auto); }\n  wertVerfuegbar() {\n    return this.bestand.filter(a => !a.verkauft).reduce((s, a) => s + a.preis, 0);\n  }\n}\n\nconst ah = new Autohaus("Rhein-Waal Automobile");\nconst a1 = new Auto("VW Golf", 22000);\nconst a2 = new Auto("Audi A3", 28500);\nah.aufnehmen(a1);\nah.aufnehmen(a2);\na1.verkaufen();\nconsole.log("Verfügbarer Bestandswert:", ah.wertVerfuegbar(), "EUR");`,
+        geldautomat: `function stueckeln(betrag) {\n  if (betrag <= 0 || betrag % 5 !== 0) {\n    console.log("Ungültiger Betrag!");\n    return;\n  }\n  for (const s of [100, 50, 20, 10, 5]) {\n    const anzahl = Math.floor(betrag / s);\n    betrag %= s;\n    if (anzahl > 0) console.log(anzahl + " x " + s + " EUR");\n  }\n}\n\nstueckeln(185);`,
+        gebuehren: `function berechneGebuehr(stunden, stammkunde) {\n  if (stunden <= 0) return 0;\n  let summe = 3.0 + (stunden - 1) * 2.0;\n  if (summe > 14.0) summe = 14.0;\n  if (stammkunde) summe *= 0.9;\n  return summe.toFixed(2);\n}\n\nconsole.log("3 Std. normal:", berechneGebuehr(3, false), "EUR");\nconsole.log("10 Std. (Max):", berechneGebuehr(10, false), "EUR");\nconsole.log("10 Std. Stammkunde:", berechneGebuehr(10, true), "EUR");`,
+      };
+
+      const sbCode = document.getElementById("sb-code");
+      const sbPreset = document.getElementById("sb-preset");
+      sbCode.value = PRESETS.parkhaus;
+      sbPreset.addEventListener("change", () => { sbCode.value = PRESETS[sbPreset.value] || ""; });
+      document.getElementById("sb-run-btn").addEventListener("click", () => {
+        const out = document.getElementById("sb-console");
+        const logs = [];
+        const fakeConsole = {
+          log: (...args) => logs.push(args.map((a) => typeof a === "object" ? JSON.stringify(a) : String(a)).join(" ")),
+        };
+        try {
+          const fn = new Function("console", sbCode.value);
+          fn(fakeConsole);
+          out.textContent = logs.length ? logs.join("\n") : "// Fertig (keine console.log-Ausgabe).";
+        } catch (err) {
+          out.textContent = `Fehler: ${err.message}`;
+        }
+      });
+
+      function updateStats() {
+        document.getElementById("stat-quiz").textContent = `${quizDone.size}/${QUIZ.length}`;
+        document.getElementById("stat-tasks").textContent = `${tasksDone.size}/${TASKS.length}`;
+      }
+
+      // Boot
+      applyTheme(getTheme());
+      updateCountdown();
+      renderQuizFilters();
+      renderQuizCard();
+      renderTaskFilters();
+      renderTasks();
+      renderParking();
+      updateAtmPill();
+      updateStats();
+    })();
+  </script>
+</body>
+</html>
