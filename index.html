@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b0f19" id="theme-color-meta" />
   <meta name="apple-mobile-web-app-title" content="SOOP Lernseite" />
   <link rel="icon" type="image/svg+xml" href="./icon.svg" />
-  <title>SOOP Lernseite v2 — 100+ Fragen, OOP, Vererbung &amp; Import/Export</title>
+  <title>SOOP Lernseite — Java Grundlagen, OOP, Vererbung &amp; Klausur-Spicker</title>
   <script>
     (function () {
       try {
@@ -25,7 +25,7 @@
       --bg: #0b0f19;
       --bg-grad-1: rgba(56, 189, 248, 0.12);
       --bg-grad-2: rgba(99, 102, 241, 0.12);
-      --surface: rgba(20, 27, 45, 0.85);
+      --surface: rgba(20, 27, 45, 0.86);
       --surface-solid: #0f172a;
       --surface-elevated: rgba(15, 23, 42, 0.97);
       --surface-hover: rgba(30, 41, 66, 0.95);
@@ -54,6 +54,7 @@
       --err-border: rgba(239, 68, 68, 0.42);
       --err-text: #fca5a5;
       --shadow: 0 10px 26px -12px rgba(0, 0, 0, 0.62);
+      --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.78);
       --radius: 16px;
       --max-width: 1360px;
       --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
@@ -72,7 +73,8 @@
         --ok: #16a34a; --ok-soft: rgba(22, 163, 74, 0.12); --ok-border: rgba(22, 163, 74, 0.32);
         --warn: #d97706; --warn-soft: rgba(217, 119, 6, 0.12); --warn-border: rgba(217, 119, 6, 0.38);
         --err: #dc2626; --err-soft: rgba(220, 38, 38, 0.11); --err-border: rgba(220, 38, 38, 0.36); --err-text: #b91c1c;
-        --shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.18); color-scheme: light;
+        --shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.18); --shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.24);
+        color-scheme: light;
       }
     }
     :root[data-theme="light"] {
@@ -86,7 +88,8 @@
       --ok: #16a34a; --ok-soft: rgba(22, 163, 74, 0.12); --ok-border: rgba(22, 163, 74, 0.32);
       --warn: #d97706; --warn-soft: rgba(217, 119, 6, 0.12); --warn-border: rgba(217, 119, 6, 0.38);
       --err: #dc2626; --err-soft: rgba(220, 38, 38, 0.11); --err-border: rgba(220, 38, 38, 0.36); --err-text: #b91c1c;
-      --shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.18); color-scheme: light;
+      --shadow: 0 10px 26px -14px rgba(15, 23, 42, 0.18); --shadow-lg: 0 24px 64px rgba(15, 23, 42, 0.24);
+      color-scheme: light;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -102,10 +105,11 @@
     .container { width: 100%; max-width: var(--max-width); margin: 0 auto; padding: 0 1.25rem; }
 
     header { position: sticky; top: 0; z-index: 40; background: var(--surface-elevated); backdrop-filter: blur(14px); border-bottom: 1px solid var(--border); }
-    header .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem; padding-top: 0.78rem; padding-bottom: 0.78rem; }
-    .brand { display: inline-flex; align-items: center; gap: 0.65rem; color: var(--text); font-weight: 760; font-size: 1.06rem; }
+    header .container { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.7rem; padding-top: 0.75rem; padding-bottom: 0.75rem; }
+    .brand { display: inline-flex; align-items: center; gap: 0.62rem; color: var(--text); font-weight: 760; font-size: 1.05rem; }
+    .brand:hover { text-decoration: none; }
     .brand img { width: 32px; height: 32px; border-radius: 9px; display: block; }
-    .row-flex { display: flex; flex-wrap: wrap; align-items: center; gap: 0.48rem; }
+    .row-flex { display: flex; flex-wrap: wrap; align-items: center; gap: 0.45rem; }
     .pill { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.24rem 0.65rem; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface-subtle); color: var(--text-soft); font-size: 0.76rem; font-weight: 650; white-space: nowrap; }
     .pill.warn { border-color: var(--warn-border); background: var(--warn-soft); color: var(--warn); }
     .pill.ok { border-color: var(--ok-border); background: var(--ok-soft); color: var(--ok); }
@@ -116,74 +120,112 @@
     .btn:hover { color: var(--text); border-color: var(--border-hover); background: var(--surface-hover); text-decoration: none; }
     .btn.primary { background: var(--accent-soft); border-color: var(--accent-border); color: var(--text); }
     .btn.ok { background: var(--ok-soft); border-color: var(--ok-border); color: var(--ok); }
+    .btn.warn { background: var(--warn-soft); border-color: var(--warn-border); color: var(--warn); }
     .btn.sm { padding: 0.3rem 0.62rem; font-size: 0.76rem; border-radius: 8px; }
+    .info-circle-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 32px; height: 32px; border-radius: 999px;
+      border: 1.5px solid var(--accent-border); background: var(--accent-soft);
+      color: var(--accent); font-weight: 800; font-size: 0.92rem; font-family: Georgia, serif;
+      cursor: pointer; transition: all 0.14s ease;
+    }
+    .info-circle-btn:hover { background: var(--accent); color: #0b0f19; transform: scale(1.05); }
 
-    main { flex: 1; padding: 1.35rem 0 3rem; }
-    .hero { padding: 1.25rem 1.35rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.15rem; }
-    .hero h1 { font-size: clamp(1.3rem, 2.4vw, 1.8rem); font-weight: 780; letter-spacing: -0.025em; margin-bottom: 0.25rem; }
-    .hero p { color: var(--text-soft); font-size: 0.92rem; max-width: 78ch; }
-    .stats-row { display: flex; flex-wrap: wrap; gap: 0.55rem; }
-    .stat-card { padding: 0.58rem 0.88rem; border-radius: 12px; background: var(--surface-subtle); border: 1px solid var(--border); min-width: 112px; }
-    .stat-label { font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
-    .stat-val { font-size: 1.22rem; font-weight: 760; font-family: var(--font-mono); color: var(--text); }
+    main { flex: 1; padding: 1.3rem 0 3rem; }
+    .hero { padding: 1.2rem 1.35rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.15rem; }
+    .hero h1 { font-size: clamp(1.28rem, 2.4vw, 1.78rem); font-weight: 780; letter-spacing: -0.025em; margin-bottom: 0.25rem; }
+    .hero p { color: var(--text-soft); font-size: 0.91rem; max-width: 78ch; }
+    .stats-row { display: flex; flex-wrap: wrap; gap: 0.52rem; }
+    .stat-card { padding: 0.56rem 0.86rem; border-radius: 12px; background: var(--surface-subtle); border: 1px solid var(--border); min-width: 108px; }
+    .stat-label { font-size: 0.65rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); }
+    .stat-val { font-size: 1.2rem; font-weight: 760; font-family: var(--font-mono); color: var(--text); }
     .stat-val.accent { color: var(--accent); }
     .stat-val.ok { color: var(--ok); }
 
-    .tabs { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; padding: 0.26rem; border-radius: 13px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 1.2rem; }
-    .tab-btn { padding: 0.44rem 0.86rem; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 0.83rem; font-weight: 620; font-family: inherit; cursor: pointer; }
+    .tabs { display: inline-flex; flex-wrap: wrap; gap: 0.28rem; padding: 0.25rem; border-radius: 13px; background: var(--surface); border: 1px solid var(--border); margin-bottom: 1.2rem; }
+    .tab-btn { padding: 0.42rem 0.82rem; border-radius: 9px; border: 1px solid transparent; background: transparent; color: var(--muted); font-size: 0.82rem; font-weight: 620; font-family: inherit; cursor: pointer; }
     .tab-btn:hover { color: var(--text); }
     .tab-btn.active { color: var(--text); background: var(--accent-soft); border-color: var(--accent-border); }
 
     .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 0.95rem; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 0.85rem; }
-    .card { padding: 1.1rem 1.2rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 0.68rem; }
-    .card h2 { font-size: 1.06rem; font-weight: 730; color: var(--text); }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 0.85rem; }
+    .card { padding: 1.08rem 1.2rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--border); box-shadow: var(--shadow); display: flex; flex-direction: column; gap: 0.66rem; }
+    .card h2 { font-size: 1.05rem; font-weight: 730; color: var(--text); }
     .card h3 { font-size: 0.94rem; font-weight: 700; color: var(--text); }
-    .card p, .card li { font-size: 0.89rem; color: var(--text-soft); }
-    .card ul { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.24rem; }
+    .card p, .card li { font-size: 0.88rem; color: var(--text-soft); }
+    .card ul { padding-left: 1.2rem; display: flex; flex-direction: column; gap: 0.22rem; }
 
-    pre.code { padding: 0.85rem 0.95rem; border-radius: 11px; background: var(--code-bg); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.79rem; line-height: 1.5; color: var(--text); overflow-x: auto; white-space: pre; }
-    code.inline { font-family: var(--font-mono); font-size: 0.83em; padding: 0.1rem 0.36rem; border-radius: 6px; background: var(--code-bg); border: 1px solid var(--border); color: var(--accent); }
+    pre.code { padding: 0.8rem 0.92rem; border-radius: 11px; background: var(--code-bg); border: 1px solid var(--border); font-family: var(--font-mono); font-size: 0.78rem; line-height: 1.48; color: var(--text); overflow-x: auto; white-space: pre; }
+    code.inline { font-family: var(--font-mono); font-size: 0.83em; padding: 0.1rem 0.34rem; border-radius: 6px; background: var(--code-bg); border: 1px solid var(--border); color: var(--accent); }
 
-    /* SVG Flow Diagram */
     .diagram-wrap { background: var(--code-bg); border: 1px solid var(--border); border-radius: 14px; padding: 0.8rem; overflow-x: auto; }
-    .diagram-wrap svg { width: 100%; min-width: 720px; height: auto; display: block; }
+    .diagram-wrap svg { width: 100%; min-width: 760px; height: auto; display: block; }
 
-    .chips { display: flex; flex-wrap: wrap; gap: 0.42rem; margin-bottom: 0.9rem; }
-    .chip { padding: 0.32rem 0.72rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.79rem; font-weight: 580; font-family: inherit; cursor: pointer; }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.85rem; }
+    .chip { padding: 0.3rem 0.7rem; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--muted); font-size: 0.78rem; font-weight: 580; font-family: inherit; cursor: pointer; }
     .chip:hover { color: var(--text); border-color: var(--border-hover); }
     .chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--text); }
 
-    /* Quiz & Multi-Select */
-    .opt-list { display: flex; flex-direction: column; gap: 0.45rem; }
-    .opt-btn { display: flex; align-items: center; gap: 0.6rem; text-align: left; padding: 0.64rem 0.88rem; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text); font-size: 0.87rem; font-family: inherit; cursor: pointer; }
+    .opt-list { display: flex; flex-direction: column; gap: 0.44rem; }
+    .opt-btn { display: flex; align-items: center; gap: 0.6rem; text-align: left; padding: 0.62rem 0.88rem; border-radius: 11px; border: 1px solid var(--border); background: var(--surface-subtle); color: var(--text); font-size: 0.87rem; font-family: inherit; cursor: pointer; }
     .opt-btn:hover { border-color: var(--border-hover); background: var(--surface-hover); }
     .opt-btn.selected { border-color: var(--accent); background: var(--accent-soft); }
     .opt-btn.correct { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); font-weight: 650; }
     .opt-btn.wrong { border-color: var(--err); background: var(--err-soft); color: var(--err-text); }
-    .feedback-box { padding: 0.75rem 0.92rem; border-radius: 11px; border: 1px solid var(--border-strong); background: var(--surface-subtle); font-size: 0.86rem; color: var(--text-soft); }
+    .feedback-box { padding: 0.74rem 0.9rem; border-radius: 11px; border: 1px solid var(--border-strong); background: var(--surface-subtle); font-size: 0.85rem; color: var(--text-soft); }
 
-    /* Order / Sequencing Builder */
-    .order-list { display: flex; flex-direction: column; gap: 0.45rem; }
-    .order-row { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; padding: 0.6rem 0.85rem; border-radius: 11px; border: 1px solid var(--border); background: var(--code-bg); }
-    .order-txt { font-family: var(--font-mono); font-size: 0.81rem; color: var(--text); flex: 1; }
+    .order-list { display: flex; flex-direction: column; gap: 0.42rem; }
+    .order-row { display: flex; align-items: center; justify-content: space-between; gap: 0.65rem; padding: 0.58rem 0.84rem; border-radius: 11px; border: 1px solid var(--border); background: var(--code-bg); }
+    .order-txt { font-family: var(--font-mono); font-size: 0.8rem; color: var(--text); flex: 1; white-space: pre-wrap; }
     .order-row.ok-row { border-color: var(--ok-border); background: var(--ok-soft); }
     .order-row.err-row { border-color: var(--err-border); background: var(--err-soft); }
 
-    /* Matrix Table for Visibility / Inheritance */
-    table.matrix { width: 100%; border-collapse: collapse; font-size: 0.84rem; }
-    table.matrix th, table.matrix td { border: 1px solid var(--border); padding: 0.55rem 0.7rem; text-align: left; }
+    table.matrix { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    table.matrix th, table.matrix td { border: 1px solid var(--border); padding: 0.52rem 0.68rem; text-align: left; }
     table.matrix th { background: var(--surface-subtle); color: var(--text); }
     table.matrix td { color: var(--text-soft); }
 
-    /* Task / Sandbox */
-    .task-list { display: flex; flex-direction: column; gap: 0.85rem; }
+    .task-list { display: flex; flex-direction: column; gap: 0.8rem; }
     .task-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem; }
-    .textarea.code-edit { width: 100%; min-height: 220px; border-radius: 11px; border: 1px solid var(--border); background: var(--code-bg); color: var(--text); font-family: var(--font-mono); font-size: 0.82rem; line-height: 1.5; padding: 0.75rem 0.9rem; resize: vertical; }
+    .input, .select { border-radius: 10px; border: 1px solid var(--border); background: var(--code-bg); color: var(--text); font-size: 0.85rem; font-family: inherit; padding: 0.44rem 0.7rem; outline: none; }
+    .input:focus, .select:focus { border-color: var(--accent); }
+    .textarea.code-edit { width: 100%; min-height: 225px; border-radius: 11px; border: 1px solid var(--border); background: var(--code-bg); color: var(--text); font-family: var(--font-mono); font-size: 0.81rem; line-height: 1.5; padding: 0.75rem 0.9rem; resize: vertical; }
     .console-out { min-height: 110px; padding: 0.75rem 0.9rem; border-radius: 11px; background: #060911; border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: 0.8rem; color: #86efac; white-space: pre-wrap; overflow-x: auto; }
 
-    footer { margin-top: auto; border-top: 1px solid var(--border); background: var(--surface-subtle); padding: 1.2rem 0; font-size: 0.8rem; color: var(--muted); }
+    /* Spicker 4-Page A4 Layout */
+    .spicker-sheet {
+      padding: 1.15rem 1.25rem; border-radius: var(--radius);
+      background: var(--surface); border: 1.5px solid var(--border-strong);
+      display: flex; flex-direction: column; gap: 0.7rem;
+    }
+    .spicker-tag { font-size: 0.72rem; font-weight: 760; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); }
+
+    /* Info / Cheat Sheet Modal ("i" Button) */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 95;
+      background: rgba(2, 6, 23, 0.7); backdrop-filter: blur(5px);
+      display: flex; align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal {
+      width: min(860px, 100%); max-height: min(88vh, 860px);
+      background: var(--surface-solid); border: 1px solid var(--border-strong);
+      border-radius: 18px; box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-head { padding: 0.9rem 1.2rem; border-bottom: 1px solid var(--border); background: var(--surface-elevated); display: flex; justify-content: space-between; align-items: center; gap: 0.7rem; }
+    .modal-body { flex: 1; overflow-y: auto; padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.85rem; }
+
+    footer { margin-top: auto; border-top: 1px solid var(--border); background: var(--surface-subtle); padding: 1.15rem 0; font-size: 0.8rem; color: var(--muted); }
     footer .container { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.6rem; }
+
+    /* Print Styling for 2x A4 Double-Sided Spicker */
+    @media print {
+      header, .hero, .tabs, footer, #panel-start, #panel-vererbung, #panel-multi, #panel-order, #panel-bank, #panel-sandbox, .no-print { display: none !important; }
+      #panel-spicker { display: block !important; }
+      body { background: #ffffff !important; color: #000000 !important; }
+      .spicker-sheet { break-inside: avoid; page-break-after: always; border: 1px solid #999; background: #fff !important; color: #000 !important; box-shadow: none; }
+      pre.code { background: #f3f4f6 !important; color: #000 !important; border: 1px solid #ccc; font-size: 7.5pt; }
+    }
   </style>
 </head>
 <body>
@@ -191,11 +233,11 @@
     <div class="container">
       <a href="./" class="brand">
         <img src="./icon.svg" alt="" width="32" height="32" />
-        <span>SOOP Lernseite v2</span>
+        <span>SOOP Lernseite</span>
       </a>
       <div class="row-flex">
         <span id="exam-pill" class="pill warn">Klausur: 03.02.2027</span>
-        <span class="pill indigo">100+ Trainings-Items</span>
+        <button id="open-info-btn" class="info-circle-btn" type="button" title="Infoblatt / Prüfungs-Spicker schnell öffnen (i)" aria-label="Infoblatt öffnen">i</button>
         <a href="https://idx-nas.de" class="btn sm">Dashboard</a>
         <a href="https://lern.idx-nas.de" class="btn sm">GdI</a>
         <button id="theme-btn" class="btn sm" type="button">Auto</button>
@@ -207,150 +249,254 @@
     <div class="container">
       <section class="hero">
         <div>
-          <h1>SOOP Prüfungstrainer v2 — OOP, Vererbung, Import/Export &amp; 100+ Aufgaben</h1>
-          <p>Mit grafischem Pfeil-Diagramm für <strong>Import/Export &amp; Trennung/Zusammenführung</strong>, Vererbungs-Matrix (<code class="inline">extends</code>, <code class="inline">super</code>, <code class="inline">private</code>/<code class="inline">public</code>), <strong>Mehrfachauswahl</strong>, <strong>Reihenfolge-Aufgaben</strong>, <strong>Fehler-/Ausgabe-Checks</strong> und <strong>100+ Quiz- &amp; Übungsfragen</strong>.</p>
+          <h1>SOOP Prüfungstrainer — Grundlagen, Vererbung, Getter &amp; Klausur-Spicker</h1>
+          <p>Aufgebaut wie deine Prüfung am <strong>03.02.2027</strong>: Erst sanfter <strong>Wiedereinstieg</strong> (Aufgabe 1), dann <strong>Methoden &amp; Subprogrammierung</strong> (Aufgabe 2–3), dann <strong>OOP, Vererbung (<code class="inline">extends</code> / <code class="inline">super</code>) &amp; <code class="inline">getMarke()</code> über Klassen hinweg</strong> (Aufgabe 4) — plus druckfertiger <strong>2× A4 Spicker</strong> und schnelles <strong><code class="inline">i</code>-Infoblatt</strong>.</p>
         </div>
         <div class="stats-row">
-          <div class="stat-card"><div class="stat-label">Fragenbank</div><div id="stat-bank" class="stat-val accent">104</div></div>
-          <div class="stat-card"><div class="stat-label">Quiz gelöst</div><div id="stat-quiz" class="stat-val ok">0</div></div>
-          <div class="stat-card"><div class="stat-label">Blöcke fertig</div><div id="stat-blocks" class="stat-val">0/4</div></div>
+          <div class="stat-card"><div class="stat-label">Trainings-Items</div><div id="stat-total" class="stat-val accent">0</div></div>
+          <div class="stat-card"><div class="stat-label">Gelöst</div><div id="stat-solved" class="stat-val ok">0</div></div>
+          <div class="stat-card"><div class="stat-label">Bis Klausur</div><div id="stat-days" class="stat-val">-- Tg.</div></div>
         </div>
       </section>
 
-      <nav class="tabs" role="tablist" aria-label="SOOP Lernbereiche">
-        <button id="tab-flow" class="tab-btn active" role="tab" aria-selected="true" type="button">1. Import/Export &amp; OOP-Pfeile</button>
-        <button id="tab-multi" class="tab-btn" role="tab" aria-selected="false" type="button">2. Mehrfachauswahl &amp; Fehler</button>
-        <button id="tab-order" class="tab-btn" role="tab" aria-selected="false" type="button">3. Reihenfolge bauen</button>
-        <button id="tab-bank" class="tab-btn" role="tab" aria-selected="false" type="button">4. 100+ Fragenbank</button>
-        <button id="tab-sandbox" class="tab-btn" role="tab" aria-selected="false" type="button">5. Live-Sandbox</button>
+      <nav class="tabs" role="tablist" aria-label="Lernbereiche">
+        <button id="tab-start" class="tab-btn active" role="tab" aria-selected="true" type="button">1. Wiedereinstieg &amp; Prüfungsaufbau</button>
+        <button id="tab-vererbung" class="tab-btn" role="tab" aria-selected="false" type="button">2. Vererbung &amp; getMarke() erklärt</button>
+        <button id="tab-multi" class="tab-btn" role="tab" aria-selected="false" type="button">3. Mehrfachauswahl (20)</button>
+        <button id="tab-order" class="tab-btn" role="tab" aria-selected="false" type="button">4. Reihenfolge (12)</button>
+        <button id="tab-bank" class="tab-btn" role="tab" aria-selected="false" type="button">5. 100+ Fragenbank</button>
+        <button id="tab-spicker" class="tab-btn" role="tab" aria-selected="false" type="button">6. Spicker (2× A4)</button>
+        <button id="tab-sandbox" class="tab-btn" role="tab" aria-selected="false" type="button">7. Live-Sandbox</button>
       </nav>
 
-      <!-- TAB 1: GRAFISCHER IMPORT/EXPORT, VERERBUNG & TRENNUNG -->
-      <section id="panel-flow" style="display:flex;flex-direction:column;gap:1rem;">
+      <!-- ==================================================================
+           TAB 1: WIEDEREINSTIEG & PRÜFUNGSAUFBAU (Stufe 1 -> 2/3 -> 4)
+           ================================================================== -->
+      <section id="panel-start" style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="grid-3">
+          <article class="card">
+            <span class="pill ok">Stufe 1 · Aufgabe 1 (Einfach)</span>
+            <h2>Wieder reinkommen: Java-Basics</h2>
+            <p>Die erste Aufgabe nutzt nur die einfachsten Mittel: Variablen anlegen, Werte einlesen, einfache Rechnung und Ausgabe.</p>
+            <pre class="code">int stunden = 3;
+double preis = 2.50;
+double gesamt = stunden * preis;
+String typ = "PKW";
+
+if (typ.equals("PKW")) {
+  System.out.printf("Summe: %.2f EUR%n", gesamt);
+}</pre>
+            <ul>
+              <li><code class="inline">int</code> Ganzzahl · <code class="inline">double</code> Kommazahl (mit Punkt!)</li>
+              <li><code class="inline">boolean</code> <code class="inline">true</code>/<code class="inline">false</code> · <code class="inline">String</code> Text</li>
+              <li>Merke: Strings immer mit <code class="inline">.equals()</code> vergleichen!</li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="pill indigo">Stufe 2 &amp; 3 · Subprogrammierung</span>
+            <h2>Methoden, Schleifen &amp; Logik</h2>
+            <p>Aufgaben 2 und 3 bauen darauf auf: Du lagerst Logik in eigene Methoden aus (<code class="inline">return</code>), nutzt Schleifen und prüfst Grenzen (Parkhaus, Geldautomat, Gebühren).</p>
+            <pre class="code">public static double berechneGebuehr(int std, boolean vip) {
+  if (std &lt;= 0) return 0.0;
+  double sum = 3.0 + (std - 1) * 2.0;
+  sum = Math.min(sum, 14.0); // Tagesmax
+  if (vip) sum *= 0.9;       // 10 % Rabatt
+  return sum;
+}</pre>
+            <ul>
+              <li><code class="inline">return</code> gibt das Ergebnis an den Aufrufer zurück</li>
+              <li><code class="inline">betrag / 50</code> (Scheine) und <code class="inline">betrag % 50</code> (Rest)</li>
+              <li><code class="inline">for</code> / <code class="inline">while</code> / <code class="inline">switch</code> sauber mit <code class="inline">break</code></li>
+            </ul>
+          </article>
+
+          <article class="card">
+            <span class="pill warn">Stufe 4 · Letzte Aufgabe (OOP)</span>
+            <h2>Klassen, Objekte &amp; Vererbung</h2>
+            <p>In der letzten Aufgabe baust du Klassen (z. B. <code class="inline">Medium</code> → <code class="inline">Buch</code> oder <code class="inline">Fahrzeug</code> → <code class="inline">Pkw</code>, <code class="inline">Auto</code> + <code class="inline">Autohaus</code>, <code class="inline">Parkhaus</code>).</p>
+            <pre class="code">public class Buch extends Medium {
+  private int seiten;
+  public Buch(String titel, int seiten) {
+    super(titel); // gibt Daten an Oberklasse weiter!
+    this.seiten = seiten;
+  }
+  public int getSeiten() { return seiten; }
+}</pre>
+            <ul>
+              <li>Attribute <code class="inline">private</code> (oder <code class="inline">protected</code> bei Vererbung)</li>
+              <li>Fremde Klassen nutzen <code class="inline">objekt.getMarke()</code></li>
+              <li><code class="inline">super(...)</code> immer in Zeile 1 des Konstruktors!</li>
+            </ul>
+          </article>
+        </div>
+
         <article class="card">
-          <h2>Grafischer Ablauf: Import, Export, Vererbung &amp; Trennung/Zusammenführung</h2>
-          <p>So greifen in Java Pakete, <code class="inline">import</code>, Ober-/Unterklassen (<code class="inline">extends</code>) und die <code class="inline">Main</code>-Klasse ineinander:</p>
+          <div class="task-head">
+            <h2>Schnell-Warmup: „Wie komme ich an X?“ (16 Kurzfragen zum Reinkommen)</h2>
+            <button id="quick-toggle-all-btn" class="btn sm primary" type="button">Alle Antworten auf-/zuklappen</button>
+          </div>
+          <div id="quick-grid" class="grid-2"></div>
+        </article>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: VERERBUNG & getMarke() GRAFISCH ERKLÄRT
+           ================================================================== -->
+      <section id="panel-vererbung" hidden style="display:flex;flex-direction:column;gap:1rem;">
+        <article class="card">
+          <h2>Grafik 1: Vererbungskette (<code class="inline">Medium</code> → <code class="inline">Buch</code> → <code class="inline">EBook</code>) &amp; Datenweitergabe mit <code class="inline">super()</code></h2>
+          <p>So wandern Informationen zwischen Ober- und Unterklasse — und wie eine andere Klasse (<code class="inline">Bibliothek</code> / <code class="inline">Main</code>) per Getter darauf zugreift:</p>
           <div class="diagram-wrap">
-            <svg viewBox="0 0 980 330" role="img" aria-label="Grafisches Pfeildiagramm für Import, Export und Vererbung in Java">
+            <svg viewBox="0 0 980 355" role="img" aria-label="Grafisches Vererbungsdiagramm Medium, Buch, EBook und Getter-Aufruf aus Bibliothek">
               <defs>
-                <marker id="arr-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+                <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+                </marker>
+                <marker id="arr-cyan" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
                   <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8"/>
                 </marker>
-                <marker id="arr-indigo" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#818cf8"/>
-                </marker>
-                <marker id="arr-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#22c55e"/>
+                <marker id="arr-warn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b"/>
                 </marker>
               </defs>
 
-              <!-- Paket 1: modell -->
-              <rect x="24" y="26" width="280" height="276" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8"/>
-              <text x="42" y="52" fill="#38bdf8" font-family="monospace" font-size="13" font-weight="bold">Paket: de.idx.modell (Exportiert)</text>
+              <!-- Oberklasse Medium -->
+              <rect x="30" y="20" width="290" height="106" rx="12" fill="#0f172a" stroke="#818cf8" stroke-width="2"/>
+              <text x="48" y="44" fill="#818cf8" font-family="monospace" font-size="13" font-weight="bold">Oberklasse: Medium</text>
+              <text x="48" y="66" fill="#fca5a5" font-family="monospace" font-size="11">- titel : String (private)</text>
+              <text x="48" y="84" fill="#86efac" font-family="monospace" font-size="11"># preis : double (protected)</text>
+              <text x="48" y="102" fill="#38bdf8" font-family="monospace" font-size="11">+ getTitel() : String</text>
+              <text x="48" y="118" fill="#cbd5e1" font-family="monospace" font-size="11">+ getInfo() : String</text>
 
-              <rect x="44" y="72" width="240" height="84" rx="10" fill="#162238" stroke="#818cf8" stroke-width="1.5"/>
-              <text x="58" y="96" fill="#f1f5f9" font-family="monospace" font-size="12" font-weight="bold">public class Fahrzeug</text>
-              <text x="58" y="116" fill="#cbd5e1" font-family="monospace" font-size="11">- marke : String (private)</text>
-              <text x="58" y="134" fill="#22c55e" font-family="monospace" font-size="11"># preis : double (protected)</text>
-              <text x="58" y="150" fill="#94a3b8" font-family="monospace" font-size="10">+ getMarke() / + berechnePreis()</text>
+              <!-- Unterklasse Buch -->
+              <rect x="30" y="178" width="290" height="108" rx="12" fill="#0f172a" stroke="#22c55e" stroke-width="2"/>
+              <text x="48" y="202" fill="#22c55e" font-family="monospace" font-size="13" font-weight="bold">Buch extends Medium</text>
+              <text x="48" y="224" fill="#fca5a5" font-family="monospace" font-size="11">- seiten : int (private)</text>
+              <text x="48" y="242" fill="#f59e0b" font-family="monospace" font-size="11">Konstruktor: super(titel, preis);</text>
+              <text x="48" y="260" fill="#38bdf8" font-family="monospace" font-size="11">+ getSeiten() : int</text>
+              <text x="48" y="276" fill="#cbd5e1" font-family="monospace" font-size="11">+ @Override getInfo() nutzt super</text>
 
-              <rect x="44" y="196" width="240" height="86" rx="10" fill="#162238" stroke="#22c55e" stroke-width="1.5"/>
-              <text x="58" y="220" fill="#f1f5f9" font-family="monospace" font-size="12" font-weight="bold">class Pkw extends Fahrzeug</text>
-              <text x="58" y="240" fill="#cbd5e1" font-family="monospace" font-size="11">erbt preis &amp; Methoden via super()</text>
-              <text x="58" y="258" fill="#cbd5e1" font-family="monospace" font-size="11">+ @Override berechnePreis()</text>
+              <!-- Pfeil Buch -> Medium -->
+              <line x1="175" y1="178" x2="175" y2="128" stroke="#22c55e" stroke-width="2.4" marker-end="url(#arr-ok)"/>
+              <text x="186" y="156" fill="#22c55e" font-family="monospace" font-size="11">extends (erbt + super())</text>
 
-              <!-- Inheritance arrow -->
-              <line x1="164" y1="196" x2="164" y2="160" stroke="#22c55e" stroke-width="2.2" marker-end="url(#arr-ok)"/>
-              <text x="174" y="182" fill="#22c55e" font-family="monospace" font-size="10">extends</text>
+              <!-- Unterklasse EBook -->
+              <rect x="380" y="178" width="250" height="108" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+              <text x="396" y="202" fill="#38bdf8" font-family="monospace" font-size="13" font-weight="bold">EBook extends Buch</text>
+              <text x="396" y="224" fill="#fca5a5" font-family="monospace" font-size="11">- groesseMB : double</text>
+              <text x="396" y="242" fill="#f59e0b" font-family="monospace" font-size="11">super(titel, preis, seiten);</text>
+              <text x="396" y="260" fill="#38bdf8" font-family="monospace" font-size="11">+ getGroesseMB() : double</text>
+              <text x="396" y="276" fill="#94a3b8" font-family="monospace" font-size="10">hat auch getTitel() von Medium!</text>
 
-              <!-- Paket 2: logik -->
-              <rect x="366" y="26" width="270" height="145" rx="14" fill="#0f172a" stroke="#818cf8" stroke-width="1.8"/>
-              <text x="384" y="52" fill="#818cf8" font-family="monospace" font-size="13" font-weight="bold">Paket: de.idx.logik</text>
-              <text x="384" y="74" fill="#38bdf8" font-family="monospace" font-size="10">import de.idx.modell.Fahrzeug;</text>
-              <rect x="384" y="88" width="234" height="66" rx="10" fill="#162238" stroke="#475569"/>
-              <text x="398" y="112" fill="#f1f5f9" font-family="monospace" font-size="12" font-weight="bold">public class ParkhausService</text>
-              <text x="398" y="132" fill="#cbd5e1" font-family="monospace" font-size="11">+ berechneTarif(Fahrzeug, std)</text>
+              <!-- Pfeil EBook -> Buch -->
+              <line x1="380" y1="232" x2="322" y2="232" stroke="#38bdf8" stroke-width="2.2" marker-end="url(#arr-cyan)"/>
+              <text x="328" y="224" fill="#38bdf8" font-family="monospace" font-size="10">extends</text>
 
-              <!-- Arrows from modell -> logik -->
-              <path d="M 284 114 L 382 114" stroke="#38bdf8" stroke-width="2.2" fill="none" marker-end="url(#arr-cyan)"/>
-              <text x="292" y="106" fill="#38bdf8" font-family="monospace" font-size="10">import</text>
+              <!-- Andere Klasse: Bibliothek / Main -->
+              <rect x="680" y="20" width="275" height="266" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+              <text x="698" y="46" fill="#f59e0b" font-family="monospace" font-size="13" font-weight="bold">Andere Klasse: Bibliothek</text>
+              <text x="698" y="72" fill="#cbd5e1" font-family="monospace" font-size="11">1. Objekt erstellen:</text>
+              <text x="698" y="90" fill="#86efac" font-family="monospace" font-size="11">Buch b = new Buch("Java", 320);</text>
+              <text x="698" y="122" fill="#cbd5e1" font-family="monospace" font-size="11">2. Geerbten Getter rufen:</text>
+              <text x="698" y="140" fill="#38bdf8" font-family="monospace" font-size="11">String t = b.getTitel();</text>
+              <text x="698" y="172" fill="#cbd5e1" font-family="monospace" font-size="11">3. Eigenen Getter rufen:</text>
+              <text x="698" y="190" fill="#38bdf8" font-family="monospace" font-size="11">int s = b.getSeiten();</text>
+              <text x="698" y="224" fill="#fca5a5" font-family="monospace" font-size="11">VERBOTEN (weil private):</text>
+              <text x="698" y="242" fill="#fca5a5" font-family="monospace" font-size="11">b.titel  // Kompilerfehler!</text>
+              <text x="698" y="264" fill="#94a3b8" font-family="monospace" font-size="10">Regel: Immer objekt.get...()</text>
 
-              <!-- Paket 3: app / Main -->
-              <rect x="698" y="26" width="258" height="276" rx="14" fill="#0f172a" stroke="#f59e0b" stroke-width="1.8"/>
-              <text x="716" y="52" fill="#f59e0b" font-family="monospace" font-size="13" font-weight="bold">Zusammenführung: Main.java</text>
-              <text x="716" y="76" fill="#38bdf8" font-family="monospace" font-size="10">import de.idx.modell.*;</text>
-              <text x="716" y="92" fill="#818cf8" font-family="monospace" font-size="10">import de.idx.logik.ParkhausService;</text>
-              <rect x="716" y="112" width="222" height="168" rx="10" fill="#162238" stroke="#f59e0b" stroke-opacity="0.6"/>
-              <text x="728" y="136" fill="#f1f5f9" font-family="monospace" font-size="11" font-weight="bold">public static void main()</text>
-              <text x="728" y="158" fill="#cbd5e1" font-family="monospace" font-size="10">1. Pkw p = new Pkw(...);</text>
-              <text x="728" y="178" fill="#cbd5e1" font-family="monospace" font-size="10">2. Service.berechneTarif(p);</text>
-              <text x="728" y="198" fill="#cbd5e1" font-family="monospace" font-size="10">3. Ausgabe (System.out)</text>
-              <text x="728" y="232" fill="#94a3b8" font-family="monospace" font-size="10">Trennung: Daten ≠ Logik ≠ UI</text>
-
-              <!-- Arrows to Main -->
-              <path d="M 636 122 L 714 152" stroke="#818cf8" stroke-width="2.2" fill="none" marker-end="url(#arr-indigo)"/>
-              <text x="646" y="120" fill="#818cf8" font-family="monospace" font-size="10">export/nutzt</text>
-
-              <path d="M 284 246 C 480 296, 560 296, 714 238" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#arr-cyan)"/>
-              <text x="415" y="276" fill="#f59e0b" font-family="monospace" font-size="10">Objekte werden in Main instanziiert</text>
+              <!-- Pfeil Bibliothek -> Medium/Buch -->
+              <path d="M 680 134 C 520 75, 420 75, 322 96" stroke="#f59e0b" stroke-width="2" stroke-dasharray="5 4" fill="none" marker-end="url(#arr-warn)"/>
+              <text x="415" y="70" fill="#f59e0b" font-family="monospace" font-size="11">ruft b.getTitel() auf (public)</text>
             </svg>
           </div>
         </article>
 
         <div class="grid-2">
           <article class="card">
-            <h2>Warum „Import &amp; Export“ in Java oft verwirrt</h2>
-            <p>In Java gibt es kein <code class="inline">export</code>-Schlüsselwort wie in JavaScript. <strong>Exportieren</strong> passiert automatisch dadurch, dass eine Klasse <code class="inline">public</code> ist und in einem <code class="inline">package</code> liegt. <strong>Importieren</strong> holt sie in eine andere Datei.</p>
-            <pre class="code">// Datei 1: src/de/idx/modell/Fahrzeug.java
-package de.idx.modell; // "Exportiert" in dieses Paket
+            <h2>Schritt-für-Schritt: Wie ruft man <code class="inline">getMarke()</code> in einer anderen Klasse auf?</h2>
+            <p>Das ist der häufigste Stolperstein in Klausuren — hier das komplette Rezept in 3 Schritten:</p>
+            <pre class="code">// 1. Klasse Auto stellt den Getter bereit (public!)
+public class Auto {
+  private String marke;
+  private double preis;
 
-public class Fahrzeug { // public = von außen importierbar
-  private String kennzeichen;
-  protected double grundPreis; // sichtbar für Unterklassen (extends)
-
-  public Fahrzeug(String kennzeichen, double grundPreis) {
-    this.kennzeichen = kennzeichen;
-    this.grundPreis = grundPreis;
+  public Auto(String marke, double preis) {
+    this.marke = marke;
+    this.preis = preis;
   }
-  public String getKennzeichen() { return kennzeichen; }
+  public String getMarke() { return marke; }
+  public double getPreis() { return preis; }
 }
 
-// Datei 2: src/de/idx/app/Main.java
-package de.idx.app;
-import de.idx.modell.Fahrzeug; // Importiert die Klasse
+// 2. Andere Klasse (z. B. Autohaus) nutzt das Auto-Objekt
+public class Autohaus {
+  private ArrayList&lt;Auto&gt; bestand = new ArrayList&lt;&gt;();
 
-public class Main {
-  public static void main(String[] args) {
-    Fahrzeug f = new Fahrzeug("ME-SO-2027", 2.50);
-    System.out.println(f.getKennzeichen());
+  public void druckeAlleMarken() {
+    for (Auto a : bestand) {
+      // Punkt-Operator auf dem konkreten Objekt 'a':
+      System.out.println(a.getMarke() + " kostet " + a.getPreis());
+    }
   }
-}</pre>
+}
+
+// 3. Oder in Main mit einem einzelnen Objekt:
+Auto meinAuto = new Auto("VW Golf", 24000);
+String m = meinAuto.getMarke(); // "VW Golf"</pre>
           </article>
 
           <article class="card">
-            <h2>Sichtbarkeits-Matrix (<code class="inline">private</code>, <code class="inline">protected</code>, <code class="inline">public</code>)</h2>
+            <h2>Sichtbarkeit bei Vererbung (<code class="inline">private</code> vs. <code class="inline">protected</code> vs. <code class="inline">public</code>)</h2>
             <table class="matrix">
               <thead>
-                <tr><th>Modifikator</th><th>Gleiche Klasse</th><th>Unterklasse (<code class="inline">extends</code>)</th><th>Anderes Paket</th></tr>
+                <tr><th>UML</th><th>Java</th><th>Eigene Klasse</th><th>Unterklasse (<code class="inline">extends</code>)</th><th>Fremde Klasse</th></tr>
               </thead>
               <tbody>
-                <tr><td><code class="inline">private</code></td><td>Ja</td><td>Nein</td><td>Nein</td></tr>
-                <tr><td><code class="inline">protected</code></td><td>Ja</td><td>Ja (auch anderes Paket!)</td><td>Nur per Vererbung</td></tr>
-                <tr><td><code class="inline">public</code></td><td>Ja</td><td>Ja</td><td>Ja</td></tr>
+                <tr><td><code class="inline">-</code></td><td><code class="inline">private</code></td><td>Ja</td><td>Nein (nur via Getter/super)</td><td>Nein</td></tr>
+                <tr><td><code class="inline">#</code></td><td><code class="inline">protected</code></td><td>Ja</td><td>Ja (direkt!)</td><td>Nein</td></tr>
+                <tr><td><code class="inline">+</code></td><td><code class="inline">public</code></td><td>Ja</td><td>Ja</td><td>Ja</td></tr>
               </tbody>
             </table>
-            <p><strong>Prüfungs-Faustregel:</strong> Attribute fast immer <code class="inline">private</code> (oder bei Vererbung <code class="inline">protected</code>), Konstruktoren &amp; Methoden <code class="inline">public</code>, Ausgabe (<code class="inline">System.out.println</code>) möglichst in <code class="inline">Main</code> statt tief in den Modell-Klassen.</p>
+            <h3>Vollständiges Beispiel: <code class="inline">Medium</code> → <code class="inline">Buch</code></h3>
+            <pre class="code">public class Medium {
+  private String titel;
+  public Medium(String titel) { this.titel = titel; }
+  public String getTitel() { return titel; }
+  public String getInfo() { return "Titel: " + titel; }
+}
+
+public class Buch extends Medium {
+  private int seiten;
+  public Buch(String titel, int seiten) {
+    super(titel); // gibt titel an Medium weiter
+    this.seiten = seiten;
+  }
+  @Override
+  public String getInfo() {
+    return super.getInfo() + ", " + seiten + " Seiten";
+  }
+}</pre>
           </article>
         </div>
       </section>
 
-      <!-- TAB 2: MEHRFACHAUSWAHL, FEHLERSUCHE & AUSGABE-CHECK -->
+      <!-- ==================================================================
+           TAB 3: MEHRFACHAUSWAHL & FEHLERSUCHE (20 Aufgaben)
+           ================================================================== -->
       <section id="panel-multi" hidden>
         <div class="chips" id="multi-filters"></div>
-        <div class="card" id="multi-card">
+        <div class="card">
           <div class="task-head">
-            <span id="multi-meta" class="pill warn">Mehrfachauswahl</span>
-            <span id="multi-score" class="pill ok">0 Punkte</span>
+            <div class="row-flex">
+              <span id="multi-meta" class="pill warn">Aufgabe</span>
+              <span id="multi-level" class="pill indigo">OOP</span>
+            </div>
+            <div class="row-flex">
+              <span id="multi-score" class="pill ok">0 / 20 gelöst</span>
+              <button id="open-info-btn-2" class="info-circle-btn" type="button" title="Infoblatt öffnen (i)" aria-label="Infoblatt öffnen">i</button>
+            </div>
           </div>
           <h2 id="multi-title">Lade Aufgabe…</h2>
           <pre id="multi-code" class="code" hidden></pre>
@@ -369,17 +515,20 @@ public class Main {
         </div>
       </section>
 
-      <!-- TAB 3: REIHENFOLGE BAUEN (CODE-AUFBAU) -->
+      <!-- ==================================================================
+           TAB 4: REIHENFOLGE BAUEN (12 Aufgaben)
+           ================================================================== -->
       <section id="panel-order" hidden>
+        <div class="chips" id="order-filters"></div>
         <div class="card">
           <div class="task-head">
-            <span id="order-meta" class="pill indigo">Aufbau-Training</span>
+            <span id="order-meta" class="pill indigo">Reihenfolge 1 / 12</span>
             <div class="row-flex">
               <button id="order-prev-btn" class="btn sm" type="button">← Vorherige</button>
               <button id="order-next-btn" class="btn sm primary" type="button">Nächste →</button>
             </div>
           </div>
-          <h2 id="order-title">Lade Reihenfolge-Aufgabe…</h2>
+          <h2 id="order-title">Lade Aufgabe…</h2>
           <p id="order-prompt"></p>
           <div id="order-list" class="order-list"></div>
           <div id="order-feedback" class="feedback-box" hidden></div>
@@ -390,12 +539,14 @@ public class Main {
         </div>
       </section>
 
-      <!-- TAB 4: 100+ FRAGENBANK (FILTERBAR + SUCHFELD) -->
+      <!-- ==================================================================
+           TAB 5: 100+ FRAGENBANK (104 Einträge)
+           ================================================================== -->
       <section id="panel-bank" hidden>
         <div class="card" style="margin-bottom:0.9rem;">
           <div class="task-head">
             <div class="row-flex">
-              <input id="bank-search" class="input" type="search" placeholder="Suchbegriff (z. B. import, extends, super, private, Parkhaus, %)…" style="max-width:360px;" />
+              <input id="bank-search" class="input" type="search" placeholder="Suchen (z. B. super, extends, getMarke, Buch, Parkhaus, %)…" style="min-width:260px;max-width:380px;" />
               <span id="bank-count" class="pill indigo">104 Einträge</span>
             </div>
             <div class="chips" id="bank-filters" style="margin-bottom:0;"></div>
@@ -404,30 +555,219 @@ public class Main {
         <div id="bank-list" class="task-list"></div>
       </section>
 
-      <!-- TAB 5: LIVE SANDBOX -->
+      <!-- ==================================================================
+           TAB 6: KLAUSUR-SPICKER (2x DIN A4 BEIDSEITIG = 4 SEITEN)
+           ================================================================== -->
+      <section id="panel-spicker" hidden style="display:flex;flex-direction:column;gap:1rem;">
+        <div class="card no-print">
+          <div class="task-head">
+            <div>
+              <h2>Klausur-Spicker (2 DIN-A4-Blätter, beidseitig = 4 Seiten)</h2>
+              <p>Kompakt strukturiert zum Abschreiben oder direkten Ausdrucken/PDF-Export für deine SOOP-Prüfung am 03.02.2027.</p>
+            </div>
+            <button id="print-spicker-btn" class="btn primary sm" type="button">🖨️ Spicker drucken / als PDF</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Blatt 1 Vorderseite -->
+          <article class="spicker-sheet">
+            <span class="spicker-tag">Blatt 1 · Vorderseite — Java-Grundlagen &amp; Kontrollstrukturen</span>
+            <pre class="code">// Datentypen &amp; Operatoren
+int ganz = 10;          double komma = 3.50;
+boolean ok = true;      String text = "Hallo";
+text.equals("Hallo")    // IMMER equals statt == !
+int anz = 185 / 50;     // 3 (Ganzzahldivision)
+int rest = 185 % 50;    // 35 (Modulo-Rest)
+
+// Scanner (Eingabe)
+Scanner sc = new Scanner(System.in);
+int x = sc.nextInt();
+sc.nextLine();          // Puffer leeren vor Text!
+String s = sc.nextLine();
+
+// Verzweigungen &amp; Schleifen
+if (a &lt;= 17 || istStudent) { preis *= 0.8; }
+else if (a &gt;= 65) { preis *= 0.85; }
+else { preis = 12.0; }
+
+switch (wahl) {
+  case 1: ...; break;
+  default: ...;
+}
+for (int i = 0; i &lt; n; i++) { ... }
+while (wahl != 0) { ... }</pre>
+          </article>
+
+          <!-- Blatt 1 Rückseite -->
+          <article class="spicker-sheet">
+            <span class="spicker-tag">Blatt 1 · Rückseite — Methoden, Arrays &amp; ArrayList</span>
+            <pre class="code">// Methode mit Rückgabewert (Subprogrammierung)
+public static double berechneGebuehr(int std) {
+  if (std &lt;= 0) return 0.0;
+  double sum = 3.0 + (std - 1) * 2.0;
+  return Math.min(sum, 14.0); // Tagesmaximum
+}
+
+// Geldautomat (Stückelung)
+int[] scheine = {100, 50, 20, 10, 5};
+if (betrag &gt; 0 &amp;&amp; betrag % 5 == 0) {
+  for (int s : scheine) {
+    int n = betrag / s;
+    betrag %= s;
+    if (n &gt; 0) System.out.println(n + " x " + s);
+  }
+}
+
+// ArrayList (Standard in OOP-Aufgaben)
+ArrayList&lt;Auto&gt; liste = new ArrayList&lt;&gt;();
+liste.add(new Auto("VW", 22000));
+liste.size();           // Anzahl Elemente
+liste.get(0);           // Erstes Element
+for (Auto a : liste) {  // for-each
+  System.out.println(a.getMarke());
+}</pre>
+          </article>
+
+          <!-- Blatt 2 Vorderseite -->
+          <article class="spicker-sheet">
+            <span class="spicker-tag">Blatt 2 · Vorderseite — OOP, Klassen, Getter &amp; Fremdaufrufe</span>
+            <pre class="code">// UML-Sichtbarkeiten:  - private | # protected | + public
+public class Parkhaus {
+  private String name;
+  private int kapazitaet, belegt;
+  private double preisProStd;
+
+  public Parkhaus(String name, int kap, double preis) {
+    this.name = name;
+    this.kapazitaet = kap;
+    this.preisProStd = preis;
+    this.belegt = 0;
+  }
+  public boolean einfahren() {
+    if (belegt &lt; kapazitaet) { belegt++; return true; }
+    return false;
+  }
+  public boolean ausfahren() {
+    if (belegt &gt; 0) { belegt--; return true; }
+    return false;
+  }
+  public int getFreiePlaetze() { return kapazitaet - belegt; }
+  public double berechneKosten(int std) {
+    return std &lt;= 0 ? 0.0 : std * preisProStd;
+  }
+}
+
+// Getter in ANDERER Klasse aufrufen (z. B. Main / Autohaus):
+Auto a = new Auto("Audi", 28000);
+String m = a.getMarke(); // IMMER ueber Objekt-Variable!</pre>
+          </article>
+
+          <!-- Blatt 2 Rückseite -->
+          <article class="spicker-sheet">
+            <span class="spicker-tag">Blatt 2 · Rückseite — Vererbung (extends, super, @Override)</span>
+            <pre class="code">// Oberklasse (Elternklasse)
+public class Medium {
+  private String titel;
+  protected double preis; // sichtbar fuer Unterklassen
+  public Medium(String titel, double preis) {
+    this.titel = titel; this.preis = preis;
+  }
+  public String getTitel() { return titel; }
+  public String getInfo() { return titel + " (" + preis + " EUR)"; }
+}
+
+// Unterklasse (Kindklasse) erbt mit extends
+public class Buch extends Medium {
+  private int seiten;
+  public Buch(String titel, double preis, int seiten) {
+    super(titel, preis); // PFLICHT: immer Zeile 1!
+    this.seiten = seiten;
+  }
+  @Override
+  public String getInfo() {
+    return super.getInfo() + ", " + seiten + " S.";
+  }
+}
+
+// Polymorphie (gemeinsame Liste):
+ArrayList&lt;Medium&gt; regal = new ArrayList&lt;&gt;();
+regal.add(new Buch("Java", 29.90, 320));
+for (Medium m : regal) { System.out.println(m.getInfo()); }</pre>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 7: LIVE SANDBOX
+           ================================================================== -->
       <section id="panel-sandbox" hidden>
         <div class="card">
           <div class="task-head">
-            <h2>Live-Sandbox (Trennung, Vererbung &amp; Logik testen)</h2>
+            <h2>Live-Code-Sandbox (OOP, Vererbung &amp; Getter sofort ausprobieren)</h2>
             <div class="row-flex">
               <select id="sb-preset" class="select" style="width:auto;">
-                <option value="inheritance">Vererbung: Fahrzeug → Pkw &amp; Lkw</option>
-                <option value="separation">Trennung: Modell + Service + Main</option>
-                <option value="parkhaus">OOP: Parkhaus mit Gebühren</option>
+                <option value="buch">Vererbung: Medium → Buch → EBook</option>
+                <option value="autohaus">Getter über Klassen: Auto &amp; Autohaus (getMarke)</option>
+                <option value="parkhaus">OOP: Parkhaus (einfahren &amp; Kosten)</option>
+                <option value="geldautomat">Subprogrammierung: Geldautomat (%)</option>
               </select>
-              <button id="sb-run-btn" class="btn ok sm" type="button">▶ Ausführen</button>
+              <button id="sb-run-btn" class="btn ok sm" type="button">▶ Code ausführen</button>
             </div>
           </div>
-          <textarea id="sb-code" class="textarea code-edit" spellcheck="false"></textarea>
-          <div id="sb-console" class="console-out">// Ausgabe erscheint hier…</div>
+          <textarea id="sb-code" class="textarea code-edit" spellcheck="false" aria-label="Sandbox Code"></textarea>
+          <div id="sb-console" class="console-out">// Konsolenausgabe erscheint hier…</div>
         </div>
       </section>
     </div>
   </main>
 
+  <!-- ===================== INFO / CHEAT SHEET MODAL ("i"-Button) ===================== -->
+  <div id="info-modal-backdrop" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="info-modal-title">
+      <div class="modal-head">
+        <h2 id="info-modal-title">Prüfungs-Infoblatt (SOOP Schnellhilfe)</h2>
+        <button id="info-modal-close" class="btn sm" type="button">Schließen ✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="grid-2">
+          <div class="card">
+            <h3>1. Sichtbarkeiten &amp; UML</h3>
+            <p><code class="inline">-</code> <strong>private</strong> (nur eigene Klasse)<br/>
+               <code class="inline">#</code> <strong>protected</strong> (eigene + Unterklassen)<br/>
+               <code class="inline">+</code> <strong>public</strong> (überall aufrufbar)</p>
+            <h3>2. Getter aus anderer Klasse</h3>
+            <pre class="code">Auto a = new Auto("VW");
+String m = a.getMarke(); // richtig!
+// a.marke -&gt; FEHLER wenn private</pre>
+          </div>
+          <div class="card">
+            <h3>3. Vererbung (<code class="inline">extends</code> &amp; <code class="inline">super</code>)</h3>
+            <pre class="code">public class Buch extends Medium {
+  public Buch(String titel, int seiten) {
+    super(titel); // IMMER Zeile 1!
+    this.seiten = seiten;
+  }
+}</pre>
+            <p><strong>Merke:</strong> <code class="inline">extends</code> = „ist-ein“, Attribut = „hat-ein“.</p>
+          </div>
+        </div>
+        <div class="card">
+          <h3>4. Häufigste Klausur-Checkliste</h3>
+          <ul>
+            <li>Strings mit <code class="inline">.equals()</code> vergleichen, nie <code class="inline">==</code>.</li>
+            <li>Konstruktor hat <strong>keinen</strong> Rückgabetyp (auch kein <code class="inline">void</code>).</li>
+            <li>Bei <code class="inline">Parkhaus</code>: <code class="inline">if (belegt &lt; kapazitaet)</code> vor <code class="inline">belegt++</code>.</li>
+            <li>Bei <code class="inline">Geldautomat</code>: <code class="inline">betrag / schein</code> und <code class="inline">betrag %= schein</code>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <footer>
     <div class="container">
-      <span>soop.idx-nas.de · SOOP Prüfungstrainer v2 (03.02.2027)</span>
+      <span>soop.idx-nas.de · SOOP Prüfungstrainer (Klausur 03.02.2027) · <code class="inline">i</code>-Taste öffnet Infoblatt</span>
       <a href="https://idx-nas.de">Zurück zum Dashboard</a>
     </div>
   </footer>
@@ -435,9 +775,14 @@ public class Main {
   <script>
     (function () {
       const THEME_KEY = "dashboardTheme";
-      const QUIZ_KEY = "soop_v2_quiz_done";
-      const BLOCK_KEY = "soop_v2_blocks_done";
+      const SOLVED_KEY = "soop_v3_solved";
 
+      const MULTI = [{"id": "m1", "cat": "Vererbung", "level": "OOP", "title": "Welche Aussagen zur Vererbung mit extends in Java sind richtig?", "code": "public class Buch extends Medium {\n  private int seiten;\n}", "opts": ["1: Buch ist die Unterklasse (Kindklasse) und Medium die Oberklasse (Elternklasse).", "2: Buch erbt alle public- und protected-Methoden von Medium.", "3: Buch darf direkt auf private-Attribute von Medium zugreifen.", "4: In Java kann eine Klasse immer nur von genau einer anderen Klasse mit extends erben."], "ans": [0, 1, 3], "exp": "1, 2 und 4 sind richtig. Auf private-Attribute der Oberklasse darf auch die Unterklasse NICHT direkt zugreifen — dafür braucht man Getter/Setter oder protected."}, {"id": "m2", "cat": "Vererbung", "level": "OOP", "title": "Wie gibt die Unterklasse Buch Daten an den Konstruktor der Oberklasse Medium weiter?", "code": "public class Medium {\n  private String titel;\n  public Medium(String titel) { this.titel = titel; }\n}\npublic class Buch extends Medium {\n  private int seiten;\n  public Buch(String titel, int seiten) {\n    super(titel);\n    this.seiten = seiten;\n  }\n}", "opts": ["1: Mit super(titel); wird der Konstruktor von Medium aufgerufen.", "2: super(titel); muss die allererste Anweisung im Konstruktor von Buch sein.", "3: Wenn Medium keinen parameterlosen Konstruktor hat, ist super(...) Pflicht.", "4: super(titel); kann irgendwo am Ende des Konstruktors stehen."], "ans": [0, 1, 2], "exp": "1, 2 und 3 stimmen. super(...) muss in Java zwingend als erste Zeile im Konstruktor der Unterklasse stehen."}, {"id": "m3", "cat": "Getter & Klassen", "level": "OOP", "title": "Wie ruft man getMarke() aus einer ANDEREN Klasse (z. B. Autohaus oder Main) richtig auf?", "code": "public class Auto {\n  private String marke;\n  public Auto(String marke) { this.marke = marke; }\n  public String getMarke() { return marke; }\n}", "opts": ["1: Zuerst braucht man ein Objekt: Auto a = new Auto(\"VW\");", "2: Danach ruft man die Methode am Objekt auf: String m = a.getMarke();", "3: Man kann einfach getMarke() ohne Objekt in Main schreiben.", "4: In einer Schleife über ArrayList<Auto> geht: for (Auto a : liste) { a.getMarke(); }"], "ans": [0, 1, 3], "exp": "1, 2 und 4 sind richtig! Da getMarke() nicht static ist, brauchst du immer ein konkretes Objekt (z. B. a.getMarke())."}, {"id": "m4", "cat": "Vererbung", "level": "Fehlersuche", "title": "Welche Fehler stecken in dieser Unterklasse EBook?", "code": "public class EBook extends Buch {\n  private double dateigroesseMB;\n  public EBook(String titel, int seiten, double mb) {\n    this.dateigroesseMB = mb;\n    super(titel, seiten);\n    this.titel = titel; // titel ist private in Medium\n  }\n}", "opts": ["1: super(titel, seiten); steht nicht in der ersten Zeile des Konstruktors.", "2: Auf private titel darf nicht direkt mit this.titel zugegriffen werden.", "3: extends Buch ist verboten, wenn Buch selbst schon von Medium erbt.", "4: Korrekt wäre: super(titel, seiten); zuerst, und titel wird bereits dort gesetzt."], "ans": [0, 1, 3], "exp": "1, 2 und 4 sind richtig. Mehrstufige Vererbung (Medium -> Buch -> EBook) ist in Java völlig normal und erlaubt!"}, {"id": "m5", "cat": "Getter & Klassen", "level": "Fehlersuche", "title": "Warum kompiliert dieser Code in der Klasse Bibliothek nicht?", "code": "public class Bibliothek {\n  public void druckeTitel(Buch b) {\n    System.out.println(b.titel);\n  }\n}", "opts": ["1: titel ist in Medium/Buch wahrscheinlich private und daher von außen unsichtbar.", "2: Die richtige Lösung ist b.getTitel() statt b.titel.", "3: Eine Methode darf kein Objekt vom Typ Buch als Parameter erhalten.", "4: System.out.println() funktioniert nicht mit Strings."], "ans": [0, 1], "exp": "1 und 2 sind richtig. Objekte (wie Buch b) werden ständig als Parameter übergeben — aber man greift über public-Getter wie b.getTitel() auf ihre Daten zu."}, {"id": "m6", "cat": "Vererbung", "level": "OOP", "title": "Was passiert beim Überschreiben (@Override) von Methoden in Unterklassen?", "code": "public class Pkw extends Fahrzeug {\n  @Override\n  public double berechneGebuehr(int std) {\n    return super.berechneGebuehr(std) * 0.9;\n  }\n}", "opts": ["1: Pkw ersetzt bzw. erweitert das Verhalten von berechneGebuehr() aus Fahrzeug.", "2: super.berechneGebuehr(std) ruft die ursprüngliche Methode der Oberklasse auf.", "3: @Override hilft dem Compiler zu prüfen, ob der Methodenname & die Parameter exakt passen.", "4: Eine Unterklasse darf niemals eine Methode der Oberklasse überschreiben."], "ans": [0, 1, 2], "exp": "1, 2 und 3 sind richtig. Mit super.methode() kannst du das Ergebnis der Oberklasse wiederverwenden und anpassen (z. B. 10 % Rabatt)."}, {"id": "m7", "cat": "Sichtbarkeit", "level": "OOP", "title": "Welche Aussagen zu private, protected und public stimmen?", "code": "public class Medium {\n  private int id;\n  protected String titel;\n  public String getTitel() { return titel; }\n}", "opts": ["1: private id ist nur innerhalb von Medium sichtbar.", "2: protected titel ist in Medium und in allen Unterklassen (z. B. Buch) direkt sichtbar.", "3: public getTitel() kann von jeder Klasse im Projekt aufgerufen werden.", "4: private-Attribute werden bei Vererbung gar nicht im Objekt gespeichert."], "ans": [0, 1, 2], "exp": "1, 2 und 3 sind richtig. Wichtiger Fakt zu 4: Ein Buch-Objekt BESITZT die id aus Medium trotzdem im Speicher, darf aber nur über Getter/Setter darauf zugreifen."}, {"id": "m8", "cat": "Grundlagen", "level": "Einstieg", "title": "Welche Datentypen und Deklarationen sind in Java gültig?", "code": "", "opts": ["1: int anzahl = 12;", "2: double preis = 4.50;", "3: String name = \"Ratingen\";", "4: boolean aktiv = \"true\";"], "ans": [0, 1, 2], "exp": "1, 2 und 3 sind gültig. Bei 4 ist \"true\" ein String — ein boolean wird ohne Anführungszeichen geschrieben: boolean aktiv = true;"}, {"id": "m9", "cat": "Grundlagen", "level": "Einstieg", "title": "Welche Aussagen zu Strings und Vergleichen in Java sind richtig?", "code": "String a = new String(\"PKW\");\nString b = \"PKW\";", "opts": ["1: a.equals(b) liefert true.", "2: a == b vergleicht nur die Speicherreferenz (hier false!).", "3: a.equalsIgnoreCase(\"pkw\") ignoriert Groß-/Kleinschreibung.", "4: Mit a = b prüft man, ob zwei Strings gleich sind."], "ans": [0, 1, 2], "exp": "1, 2 und 3 sind richtig. Ein einzelnes = ist immer eine Zuweisung, niemals ein Vergleich."}, {"id": "m10", "cat": "Subprogrammierung", "level": "Methoden", "title": "Welche Aussagen zu Methoden (Subprogrammierung) mit return stimmen?", "code": "public static double berechneNetto(double brutto) {\n  return brutto / 1.19;\n}", "opts": ["1: Der Rückgabetyp double muss zum Wert hinter return passen.", "2: Der Aufrufer kann das Ergebnis in einer Variable speichern: double n = berechneNetto(119.0);", "3: Nach dem Ausführen von return wird die Methode sofort verlassen.", "4: Eine void-Methode muss immer return 0; enthalten."], "ans": [0, 1, 2], "exp": "1, 2 und 3 sind richtig. Eine void-Methode gibt keinen Wert zurück (höchstens ein leeres return; zum vorzeitigen Abbruch)."}, {"id": "m11", "cat": "Subprogrammierung", "level": "Ausgabe", "title": "Was passiert bei diesem Gebührenrechner?", "code": "public static double tarif(int std) {\n  if (std <= 0) return 0.0;\n  if (std <= 2) return std * 2.5;\n  return Math.min(5.0 + (std - 2) * 1.5, 12.0);\n}", "opts": ["1: tarif(0) liefert 0.0.", "2: tarif(2) liefert 5.0.", "3: tarif(4) liefert 8.0.", "4: tarif(10) liefert 17.0."], "ans": [0, 1, 2], "exp": "1, 2 und 3 stimmen. Bei tarif(10) ergibt 5.0 + 8*1.5 = 17.0, aber Math.min(..., 12.0) deckelt auf 12.0!"}, {"id": "m12", "cat": "Subprogrammierung", "level": "Schleifen", "title": "Was gibt diese Schleife auf der Konsole aus?", "code": "int summe = 0;\nfor (int i = 1; i <= 4; i++) {\n  if (i % 2 == 0) summe += i;\n}\nSystem.out.println(summe);", "opts": ["1: Es werden nur gerade Zahlen (2 und 4) addiert.", "2: Die Ausgabe ist 6.", "3: Die Schleife läuft insgesamt 4-mal durch (i = 1, 2, 3, 4).", "4: Die Ausgabe ist 10."], "ans": [0, 1, 2], "exp": "i = 1 (ungerade), i = 2 (+2 -> 2), i = 3 (ungerade), i = 4 (+4 -> 6). Ergebnis: 6."}, {"id": "m13", "cat": "Subprogrammierung", "level": "Geldautomat", "title": "Welche Aussagen zur Ganzzahldivision (/) und Modulo (%) stimmen?", "code": "int betrag = 135;\nint fuffziger = betrag / 50;\nint rest = betrag % 50;", "opts": ["1: fuffziger hat den Wert 2.", "2: rest hat den Wert 35.", "3: betrag / 50 ergibt bei int automatisch 2.7.", "4: betrag % 5 == 0 prüft, ob ein Betrag durch 5 teilbar ist."], "ans": [0, 1, 3], "exp": "1, 2 und 4 sind richtig. Bei int / int werden Nachkommastellen in Java immer abgeschnitten (135 / 50 = 2)."}, {"id": "m14", "cat": "Getter & Klassen", "level": "OOP", "title": "Wie greift eine Klasse Autohaus auf die Marke eines Autos in einer ArrayList zu?", "code": "ArrayList<Auto> bestand = new ArrayList<>();\nbestand.add(new Auto(\"Audi\", 29000));", "opts": ["1: bestand.get(0).getMarke() liefert \"Audi\".", "2: Mit einer for-each-Schleife: for (Auto a : bestand) { System.out.println(a.getMarke()); }", "3: bestand.getMarke() funktioniert direkt auf der Liste.", "4: bestand.size() liefert die Anzahl der gespeicherten Autos."], "ans": [0, 1, 3], "exp": "1, 2 und 4 sind richtig. Die Liste selbst hat kein getMarke() — du musst erst ein einzelnes Auto-Objekt aus der Liste holen!"}, {"id": "m15", "cat": "Vererbung", "level": "Polymorphie", "title": "Was ist bei Polymorphie (Oberklassentyp hält Unterklassenobjekt) erlaubt?", "code": "Medium m1 = new Buch(\"Java Grundlagen\", 320);\nMedium m2 = new EBook(\"OOP kompakt\", 180, 4.5);", "opts": ["1: Ein Buch ist ein Medium — deshalb passt es in eine Variable vom Typ Medium.", "2: Eine ArrayList<Medium> kann sowohl Buch- als auch EBook-Objekte speichern.", "3: Wenn toString() in Buch überschrieben ist, wird bei m1.toString() die Buch-Version genutzt.", "4: Medium m = new Buch(...); löscht alle Attribute von Buch."], "ans": [0, 1, 2], "exp": "1, 2 und 3 sind richtig! Das ist der Kern von Polymorphie in Klausuren: Gemeinsame Liste ArrayList<Medium>, aber jedes Objekt verhält sich gemäß seiner echten Klasse."}, {"id": "m16", "cat": "Getter & Klassen", "level": "OOP", "title": "Was passiert im Parkhaus, wenn einfahren() und ausfahren() aufgerufen werden?", "code": "Parkhaus ph = new Parkhaus(\"Nord\", 2, 2.0);\nboolean a = ph.einfahren();\nboolean b = ph.einfahren();\nboolean c = ph.einfahren();", "opts": ["1: a ist true (belegt = 1).", "2: b ist true (belegt = 2).", "3: c ist false, weil das Parkhaus mit Kapazität 2 bereits voll ist.", "4: ph.getFreiePlaetze() liefert danach -1."], "ans": [0, 1, 2], "exp": "1, 2 und 3 stimmen. Durch if (belegt < kapazitaet) bleibt belegt bei 2 und getFreiePlaetze() liefert sauber 0."}, {"id": "m17", "cat": "Sichtbarkeit", "level": "Fehlersuche", "title": "Warum sollte ein Setter eine Prüfung enthalten?", "code": "public void setPreis(double preis) {\n  if (preis >= 0) {\n    this.preis = preis;\n  }\n}", "opts": ["1: Damit niemand von außen ungültige Werte wie -500.0 eintragen kann.", "2: Das schützt die Datenintegrität (Sinn der Kapselung).", "3: Ohne if (preis >= 0) würde Java nicht kompilieren.", "4: Das Attribut preis sollte dafür private sein."], "ans": [0, 1, 3], "exp": "1, 2 und 4 sind richtig. Ohne private könnten andere Klassen den Setter einfach umgehen."}, {"id": "m18", "cat": "Grundlagen", "level": "Fehlersuche", "title": "Welche Fehler sind typische Klausurfallen bei Scanner & Eingaben?", "code": "int alter = sc.nextInt();\nString name = sc.nextLine(); // Vorsicht!", "opts": ["1: Nach nextInt() bleibt der Zeilenumbruch (\\n) im Puffer, weshalb nextLine() oft leer bleibt.", "2: Ein zusätzliches sc.nextLine(); dazwischen leert den Puffer.", "3: Bei double-Eingaben erwartet Scanner im deutschen System oft ein Komma statt Punkt.", "4: Scanner muss immer mit extends Scanner eingebunden werden."], "ans": [0, 1, 2], "exp": "1, 2 und 3 sind echte Klausur-Klassiker! Scanner wird als Objekt genutzt (new Scanner(System.in)), nicht vererbt."}, {"id": "m19", "cat": "Vererbung", "level": "Ausgabe", "title": "Was gibt dieser Code aus?", "code": "class Tier { String laut() { return \"...\"; } }\nclass Hund extends Tier {\n  @Override String laut() { return \"Wuff\"; }\n}\nTier t = new Hund();\nSystem.out.println(t.laut());", "opts": ["1: Die Ausgabe ist \"Wuff\".", "2: Zur Laufzeit zählt der echte Objekttyp (Hund), nicht der Variablentyp (Tier).", "3: Die Ausgabe ist \"...\".", "4: Man nennt dieses Prinzip dynamische Bindung / Polymorphie."], "ans": [0, 1, 3], "exp": "1, 2 und 4 sind richtig. Weil new Hund() erzeugt wurde, wird die überschriebene Methode von Hund ausgeführt."}, {"id": "m20", "cat": "Getter & Klassen", "level": "OOP", "title": "Welche Aussagen zur Kommunikation zwischen zwei Klassen (z. B. Kunde und Bankkonto) stimmen?", "code": "public class Kunde {\n  private Bankkonto konto;\n  public double zeigeSaldo() {\n    return konto.getKontostand();\n  }\n}", "opts": ["1: Kunde hat ein Bankkonto (Komposition / „hat-ein“-Beziehung).", "2: Kunde ruft die public-Methode getKontostand() auf seinem konto-Objekt auf.", "3: Das ist eine Vererbung (Kunde extends Bankkonto).", "4: Vor dem Aufruf muss konto initialisiert sein, sonst droht eine NullPointerException."], "ans": [0, 1, 3], "exp": "1, 2 und 4 sind richtig! Wichtig für die Klausur: „ist-ein“ = Vererbung (Buch extends Medium), „hat-ein“ = Attribut (Kunde hat ein Bankkonto)."}];
+      const ORDERS = [{"id": "o1", "cat": "Grundlagen", "title": "1. Einfaches Java-Programm (Aufgabe 1 Niveau)", "prompt": "Bringe das Grundgerüst zum Einlesen und Ausgeben eines Namens in die richtige Reihenfolge.", "steps": ["public class Begruessung {", "  public static void main(String[] args) {", "    Scanner sc = new Scanner(System.in);", "    String name = sc.nextLine();", "    System.out.println(\"Hallo \" + name);", "  }\n}"]}, {"id": "o2", "cat": "Grundlagen", "title": "2. Rabatt-Berechnung mit if/else", "prompt": "Ordne die Schritte einer einfachen Rabattberechnung logisch von oben nach unten.", "steps": ["double preis = 50.0;", "boolean istStudent = true;", "if (istStudent) {", "  preis = preis * 0.8;", "}", "System.out.println(\"Endpreis: \" + preis);"]}, {"id": "o3", "cat": "Subprogrammierung", "title": "3. Methode (Funktion) mit Tagesmaximum", "prompt": "Setze die Gebühren-Methode in der richtigen Reihenfolge zusammen.", "steps": ["public static double berechneGebuehr(int std) {", "  if (std <= 0) return 0.0;", "  double summe = 3.0 + (std - 1) * 2.0;", "  if (summe > 14.0) summe = 14.0;", "  return summe;", "}"]}, {"id": "o4", "cat": "Subprogrammierung", "title": "4. Geldautomat: Prüfung vor Schein-Stückelung", "prompt": "Ordne die Auszahlungslogik mit Ganzzahldivision (/) und Modulo (%).", "steps": ["if (betrag <= 0 || betrag % 5 != 0) return;", "int[] scheine = {100, 50, 20, 10, 5};", "for (int s : scheine) {", "  int anzahl = betrag / s;", "  betrag = betrag % s;", "}"]}, {"id": "o5", "cat": "OOP", "title": "5. Aufbau einer Klasse (Attribute → Konstruktor → Getter)", "prompt": "So ist jede saubere Java-Klasse von oben nach unten aufgebaut.", "steps": ["public class Auto {", "  private String marke;", "  public Auto(String marke) {", "    this.marke = marke;", "  }", "  public String getMarke() { return marke; }\n}"]}, {"id": "o6", "cat": "Getter & Klassen", "title": "6. getMarke() aus einer anderen Klasse (Main) aufrufen", "prompt": "Ordne die Schritte, um ein Auto zu erstellen und seine Marke abzufragen.", "steps": ["public static void main(String[] args) {", "  Auto meinAuto = new Auto(\"Audi\");", "  String m = meinAuto.getMarke();", "  System.out.println(\"Marke: \" + m);", "}"]}, {"id": "o7", "cat": "Vererbung", "title": "7. Unterklasse Buch erbt von Oberklasse Medium", "prompt": "Bringe die Vererbungsklasse Buch (mit super-Aufruf!) in die exakt richtige Reihenfolge.", "steps": ["public class Buch extends Medium {", "  private int seitenzahl;", "  public Buch(String titel, int seitenzahl) {", "    super(titel);", "    this.seitenzahl = seitenzahl;", "  }\n}"]}, {"id": "o8", "cat": "Vererbung", "title": "8. Methode der Oberklasse mit @Override erweitern", "prompt": "Ordne das Überschreiben von getInfo() in der Unterklasse Buch.", "steps": ["@Override", "public String getInfo() {", "  String basis = super.getInfo();", "  return basis + \" (\" + seitenzahl + \" Seiten)\";", "}"]}, {"id": "o9", "cat": "OOP", "title": "9. Parkhaus: Methode einfahren() mit Sicherheitsprüfung", "prompt": "Baue einfahren() so zusammen, dass das Parkhaus nicht überfüllt werden kann.", "steps": ["public boolean einfahren() {", "  if (belegt < kapazitaet) {", "    belegt++;", "    return true;", "  }", "  return false;\n}"]}, {"id": "o10", "cat": "Getter & Klassen", "title": "10. Autohaus: Verfügbare Autos zählen", "prompt": "Setze die Zählschleife zusammen, die per Getter isVerkauft() prüft.", "steps": ["public int anzahlVerfuegbar() {", "  int count = 0;", "  for (Auto a : bestand) {", "    if (!a.isVerkauft()) count++;", "  }", "  return count;\n}"]}, {"id": "o11", "cat": "Vererbung", "title": "11. Polymorphe Liste mit Medium, Buch & EBook", "prompt": "Ordne die Erstellung und Ausgabe einer gemischten Bibliothek-Liste.", "steps": ["ArrayList<Medium> regal = new ArrayList<>();", "regal.add(new Buch(\"Java\", 300));", "regal.add(new EBook(\"OOP\", 150, 2.4));", "for (Medium m : regal) {", "  System.out.println(m.getInfo());", "}"]}, {"id": "o12", "cat": "OOP", "title": "12. Bankkonto: Abheben mit Dispo-Prüfung", "prompt": "Ordne die Methode abheben(double betrag) in der richtigen Reihenfolge.", "steps": ["public boolean abheben(double betrag) {", "  if (betrag > 0 && kontostand - betrag >= -dispo) {", "    kontostand -= betrag;", "    return true;", "  }", "  return false;\n}"]}];
+      const QUICK = [["Wie kommst du von Main an die private Marke eines Auto-Objekts?", "Über die public-Getter-Methode am Objekt: String m = auto.getMarke();"], ["Wie gibst du den Titel von Buch an die Oberklasse Medium weiter?", "Als allererste Zeile im Buch-Konstruktor mit super(titel);"], ["Warum funktioniert this.titel = titel; in Buch nicht, wenn titel in Medium private ist?", "Weil private auch für Unterklassen unsichtbar ist. Lösung: super(titel); oder protected in Medium."], ["Wann benutzt du extends (Vererbung) und wann ein Attribut?", "extends bei „ist-ein“ (Buch ist ein Medium). Attribut bei „hat-ein“ (Autohaus hat Autos)."], ["Wie prüfst du, ob zwei Texte in Java gleich sind?", "Immer mit text1.equals(text2), niemals mit ==."], ["Wie verhinderst du, dass ein Parkhaus mehr Autos aufnimmt als Plätze da sind?", "Mit einer Guard-Prüfung: if (belegt < kapazitaet) { belegt++; return true; }"], ["Was macht @Override über einer Methode in einer Unterklasse?", "Es zeigt an, dass eine Methode der Oberklasse neu definiert wird, und der Compiler prüft die Signatur."], ["Wie rufst du innerhalb einer überschriebenen Methode trotzdem die Version der Oberklasse auf?", "Mit super.methodenName(...), z. B. return super.berechnePreis(std) * 0.9;"], ["Wie berechnest du beim Geldautomaten die Anzahl der 50-Euro-Scheine und den Rest?", "Ganzzahldivision anzahl = betrag / 50; und Rest mit Modulo rest = betrag % 50;"], ["Wie gehst du in Autohaus alle gespeicherten Auto-Objekte durch?", "Mit der for-each-Schleife: for (Auto a : bestand) { ... a.getMarke() ... }"], ["Woran erkennst du einen Konstruktor in Java sofort?", "Exakt gleicher Name wie die Klasse und KEIN Rückgabetyp (auch kein void!)."], ["Was passiert, wenn du in einer Klasse eine Methode auf einem Objekt aufrufst, das noch null ist?", "Es entsteht zur Laufzeit eine NullPointerException — Objekt vorher mit new erzeugen!"], ["Warum sollte berechneKosten() ein double zurückgeben statt nur System.out.println() zu machen?", "Mit return kannst du den Wert weiterverarbeiten (z. B. Rabatt abziehen oder summieren)."], ["Was ist der Unterschied zwischen int und double?", "int speichert ganze Zahlen (z. B. 5, -2), double speichert Kommazahlen mit Punkt (z. B. 3.50)."], ["Wie deckelst du eine Parkgebühr auf maximal 15,00 €?", "Mit if (summe > 15.0) summe = 15.0; oder kurz Math.min(summe, 15.0);"], ["Wie markierst du ein Objekt sauber als verkauft?", "Über eine eigene Methode der Klasse Auto: auto.verkaufen(); statt auto.verkauft = true;"]];
+      const BANK = [{"nr": 1, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Variable deklarieren (Ganzzahl)", "code": "int alter = 20;", "rule": "int speichert ganze Zahlen ohne Nachkommastellen."}, {"nr": 2, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Kommazahl mit Punkt", "code": "double preis = 9.99;", "rule": "In Java-Code immer Punkt statt Komma verwenden."}, {"nr": 3, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Wahrheitswert (boolean)", "code": "boolean istVoll = false;", "rule": "Kann nur true oder false annehmen (ohne Anführungszeichen)."}, {"nr": 4, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Text speichern (String)", "code": "String stadt = \"Ratingen\";", "rule": "String wird großgeschrieben und steht in doppelten Anführungszeichen."}, {"nr": 5, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Konsole mit Zeilenumbruch", "code": "System.out.println(\"Ergebnis: \" + summe);", "rule": "Gibt Text und Variablenwert aus und springt in die nächste Zeile."}, {"nr": 6, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Formatierte Euro-Ausgabe", "code": "System.out.printf(\"%.2f EUR%n\", betrag);", "rule": "%.2f rundet auf genau 2 Nachkommastellen."}, {"nr": 7, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "String-Vergleich richtig", "code": "if (typ.equals(\"PKW\")) { ... }", "rule": "Bei Strings immer .equals() statt == benutzen."}, {"nr": 8, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Logisches UND (&&)", "code": "if (alter >= 18 && hatTicket) { ... }", "rule": "Beide Bedingungen müssen gleichzeitig true sein."}, {"nr": 9, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Logisches ODER (||)", "code": "if (alter < 18 || istStudent) { ... }", "rule": "Mindestens eine der beiden Bedingungen muss true sein."}, {"nr": 10, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Verneinung (!)", "code": "if (!auto.isVerkauft()) { ... }", "rule": "Dreht true zu false und false zu true um."}, {"nr": 11, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Inkrement-Operator (++)", "code": "belegt++;", "rule": "Erhöht die Variable belegt um genau 1."}, {"nr": 12, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Kurzschreibweise (+=)", "code": "summe += auto.getPreis();", "rule": "Entspricht summe = summe + auto.getPreis();"}, {"nr": 13, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Modulo für Gerade/Ungerade", "code": "if (zahl % 2 == 0)", "rule": "Rest 0 bei Division durch 2 bedeutet: Zahl ist gerade."}, {"nr": 14, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Modulo für 5er-Schritte", "code": "if (betrag % 5 == 0)", "rule": "Prüft beim Geldautomaten, ob der Betrag auszahlbar ist."}, {"nr": 15, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Scanner für Tastatureingabe", "code": "Scanner sc = new Scanner(System.in);", "rule": "Liest Benutzereingaben von der Konsole ein."}, {"nr": 16, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Scanner-Puffer leeren", "code": "int n = sc.nextInt(); sc.nextLine();", "rule": "Verhindert, dass das nächste sc.nextLine() leer übersprungen wird."}, {"nr": 17, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Konstante mit final", "code": "final double MWST = 0.19;", "rule": "Ein final-Wert kann nach der Zuweisung nicht mehr verändert werden."}, {"nr": 18, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Typumwandlung (Cast)", "code": "int euro = (int) 12.95;", "rule": "Schneidet Nachkommastellen ab -> Ergebnis ist 12."}, {"nr": 19, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Ternärer Operator (? :)", "code": "String s = frei > 0 ? \"Offen\" : \"Voll\";", "rule": "Kurzform für einfaches if/else bei Zuweisungen."}, {"nr": 20, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Null-Prüfung vor Zugriff", "code": "if (auto != null) auto.getMarke();", "rule": "Verhindert eine NullPointerException."}, {"nr": 21, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Methode ohne Rückgabewert", "code": "public static void druckeMenue() { ... }", "rule": "void bedeutet: Methode führt etwas aus, gibt aber keinen Wert zurück."}, {"nr": 22, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Methode mit Rückgabewert", "code": "public static double brutto(double n) { return n * 1.19; }", "rule": "Der Wert hinter return muss zum Typ double passen."}, {"nr": 23, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Parameter übergeben", "code": "double k = berechneKosten(4, true);", "rule": "Reihenfolge und Datentypen der Argumente müssen zur Signatur passen."}, {"nr": 24, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Vorzeitiger Abbruch mit return", "code": "if (std <= 0) return 0.0;", "rule": "Guard-Clause schützt die Methode vor unsinnigen Eingaben."}, {"nr": 25, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Zählschleife (for)", "code": "for (int i = 0; i < 10; i++) { ... }", "rule": "Ideal, wenn die Anzahl der Durchläufe vorher feststeht."}, {"nr": 26, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Kopfgesteuerte Schleife (while)", "code": "while (auswahl != 0) { ... }", "rule": "Ideal für Konsolenmenüs, bis der Nutzer Beenden wählt."}, {"nr": 27, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Fußgesteuerte Schleife (do-while)", "code": "do { ... } while (betrag <= 0);", "rule": "Wird garantiert mindestens einmal ausgeführt."}, {"nr": 28, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "switch-Auswahlmenü", "code": "switch (wahl) { case 1: ... break; default: ... }", "rule": "Übersichtliche Mehrfachverzweigung; break verhindert Fall-Through."}, {"nr": 29, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Array anlegen", "code": "int[] scheine = {100, 50, 20, 10, 5};", "rule": "Feste Länge, Zugriff über Index scheine[0] bis scheine[length - 1]."}, {"nr": 30, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "ArrayList anlegen", "code": "ArrayList<Auto> autos = new ArrayList<>();", "rule": "Dynamisch wachsende Liste — Standard in OOP-Klausuraufgaben."}, {"nr": 31, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Element zu ArrayList hinzufügen", "code": "autos.add(new Auto(\"VW\", 19000));", "rule": "Hängt ein neues Objekt hinten an die Liste an."}, {"nr": 32, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "for-each über Liste", "code": "for (Auto a : autos) { sum += a.getPreis(); }", "rule": "Läuft bequem und ohne Indexfehler über alle Objekte."}, {"nr": 33, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Tagesmaximum begrenzen", "code": "return Math.min(betrag, 15.0);", "rule": "Liefert den kleineren Wert — deckelt Gebühren sauber ab."}, {"nr": 34, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Rabatt anwenden", "code": "if (stammkunde) betrag *= 0.9;", "rule": "Zieht 10 % vom bisherigen Betrag ab."}, {"nr": 35, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Schein-Anzahl berechnen", "code": "int n = betrag / 50; betrag %= 50;", "rule": "Kombiniert Ganzzahldivision und Restberechnung für den Geldautomaten."}, {"nr": 36, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Minimum/Maximum suchen", "code": "if (a.getPreis() > max) max = a.getPreis();", "rule": "Standardmuster zum Finden des teuersten Autos im Autohaus."}, {"nr": 37, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Suchmethode mit return", "code": "if (a.getMarke().equals(suche)) return a;", "rule": "Gibt das erste passende Objekt direkt zurück; sonst return null;"}, {"nr": 38, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Zählvariable initialisieren", "code": "int frei = 0;", "rule": "Zähler immer vor der Schleife mit 0 starten."}, {"nr": 39, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Methode ruft Methode auf", "code": "double end = rabatt(berechneTarif(std));", "rule": "Subprogrammierung zerlegt große Probleme in kleine, testbare Bausteine."}, {"nr": 40, "cat": "Subprogrammierung", "sub": "Methoden & Schleifen", "title": "Array-Länge vs. Listen-Größe", "code": "arr.length  vs.  liste.size()", "rule": "Arrays nutzen .length (ohne Klammern), ArrayList nutzt .size()."}, {"nr": 41, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Klasse als Bauplan", "code": "public class Parkhaus { ... }", "rule": "Definiert Attribute (Zustand) und Methoden (Verhalten)."}, {"nr": 42, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Objekt mit new erzeugen", "code": "Parkhaus ph = new Parkhaus(\"Zentrum\", 50, 2.5);", "rule": "Erstellt ein konkretes Objekt im Speicher und ruft den Konstruktor auf."}, {"nr": 43, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Datenkapselung mit private", "code": "private int belegt;", "rule": "Schützt Attribute vor unkontrollierten Änderungen von außen."}, {"nr": 44, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Konstruktor ohne Rückgabetyp", "code": "public Auto(String marke) { this.marke = marke; }", "rule": "Heißt exakt wie die Klasse — kein void!"}, {"nr": 45, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Schlüsselwort this", "code": "this.preis = preis;", "rule": "Links steht das Objekt-Attribut, rechts der übergebene Parameter."}, {"nr": 46, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Getter-Methode schreiben", "code": "public String getMarke() { return marke; }", "rule": "Ermöglicht anderen Klassen lesenden Zugriff auf ein private-Attribut."}, {"nr": 47, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Boolean-Getter (is...)", "code": "public boolean isVerkauft() { return verkauft; }", "rule": "Bei boolean-Attributen heißt der Getter nach Konvention is...()."}, {"nr": 48, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Setter mit Validierung", "code": "public void setPreis(double p) { if (p >= 0) this.preis = p; }", "rule": "Verhindert ungültige Werte wie negative Preise."}, {"nr": 49, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "getMarke() aus Main aufrufen", "code": "Auto a = new Auto(\"BMW\"); System.out.println(a.getMarke());", "rule": "Immer am konkreten Objekt aufrufen: objekt.methode()."}, {"nr": 50, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "getMarke() in Autohaus aufrufen", "code": "for (Auto a : bestand) { if (a.getMarke().equals(m)) ... }", "rule": "Eine Klasse kommuniziert mit Objekten einer anderen Klasse über deren public-Methoden."}, {"nr": 51, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Objekt als Parameter übergeben", "code": "public void aufnehmen(Auto a) { bestand.add(a); }", "rule": "So gelangen Objekte von Main in eine Verwaltungsklasse wie Autohaus."}, {"nr": 52, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Objekt als Rückgabewert", "code": "public Auto findeTeuerstes() { ... return best; }", "rule": "Methoden können nicht nur Zahlen, sondern auch ganze Objekte zurückgeben."}, {"nr": 53, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Komposition („hat-ein“)", "code": "private ArrayList<Buch> buecher = new ArrayList<>();", "rule": "Bibliothek HAT Bücher — deshalb Attribut, keine Vererbung."}, {"nr": 54, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Zustand über Methode ändern", "code": "auto.verkaufen();", "rule": "Besser als auto.verkauft = true; — die Klasse steuert ihren Zustand selbst."}, {"nr": 55, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Berechneter Wert statt Extra-Attribut", "code": "public int getFreiePlaetze() { return kapazitaet - belegt; }", "rule": "Verhindert veraltete/widersprüchliche Daten."}, {"nr": 56, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Einfahren mit Guard", "code": "if (belegt < kapazitaet) { belegt++; return true; }", "rule": "Liefert true bei Erfolg, false wenn das Parkhaus voll ist."}, {"nr": 57, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Ausfahren mit Guard", "code": "if (belegt > 0) { belegt--; return true; }", "rule": "Verhindert, dass belegt negativ wird."}, {"nr": 58, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "toString() für schöne Ausgabe", "code": "@Override public String toString() { return marke + \": \" + preis; }", "rule": "Wird automatisch genutzt, wenn man System.out.println(auto) aufruft."}, {"nr": 59, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Mehrere Objekte derselben Klasse", "code": "Parkhaus p1 = new Parkhaus(...); Parkhaus p2 = new Parkhaus(...);", "rule": "Jedes Objekt hat seinen eigenen Speicher für belegt und kapazitaet."}, {"nr": 60, "cat": "OOP & Getter", "sub": "Klassen & Kommunikation", "title": "Statisches vs. Objekt-Attribut", "code": "private int belegt; vs. private static int gesamtAutos;", "rule": "static gehört der Klasse gemeinsam, normale Attribute jedem Objekt einzeln."}, {"nr": 61, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Vererbung mit extends", "code": "public class Buch extends Medium { ... }", "rule": "Buch übernimmt alle nicht-privaten Eigenschaften und Methoden von Medium."}, {"nr": 62, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Ist-ein-Beziehung testen", "code": "Ein Buch IST EIN Medium -> Vererbung passt!", "rule": "Wenn der Satz „X ist ein Y“ nicht stimmt, keine Vererbung nutzen."}, {"nr": 63, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "super(...) im Konstruktor", "code": "public Buch(String titel, int seiten) { super(titel); this.seiten = seiten; }", "rule": "Reicht titel an den Konstruktor der Oberklasse Medium weiter."}, {"nr": 64, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "super(...) immer Zeile 1", "code": "super(titel); // muss ganz oben im Konstruktor stehen!", "rule": "Steht Code davor, meldet der Java-Compiler sofort einen Fehler."}, {"nr": 65, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Mehrstufige Vererbung", "code": "Medium -> Buch -> EBook", "rule": "EBook erbt sowohl von Buch als auch indirekt von Medium."}, {"nr": 66, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Zugriff auf Oberklassen-Getter", "code": "String t = getTitel(); // in Buch aufrufbar!", "rule": "Da getTitel() in Medium public ist, kann Buch es direkt wie eine eigene Methode nutzen."}, {"nr": 67, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "private in der Oberklasse", "code": "Medium: private String titel; -> Buch: this.titel = ... (FEHLER!)", "rule": "Auch Unterklassen dürfen nicht direkt auf private-Felder der Oberklasse zugreifen."}, {"nr": 68, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "protected für Unterklassen", "code": "protected double grundPreis;", "rule": "Erlaubt Unterklassen wie Pkw und Lkw direkten Zugriff auf grundPreis."}, {"nr": 69, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Methode überschreiben (@Override)", "code": "@Override public double berechnePreis(int std) { ... }", "rule": "Unterklasse definiert eigenes Verhalten für dieselbe Methodensignatur."}, {"nr": 70, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Oberklassen-Methode per super nutzen", "code": "return super.berechnePreis(std) * 0.8;", "rule": "Holt das Ergebnis der Elternklasse und verändert es (z. B. E-Auto-Rabatt)."}, {"nr": 71, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Polymorphie bei Variablen", "code": "Medium m = new Buch(\"Java\", 300);", "rule": "Referenztyp ist Oberklasse, echtes Objekt ist Unterklasse."}, {"nr": 72, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Polymorphe Liste", "code": "ArrayList<Medium> katalog = new ArrayList<>();", "rule": "Speichert Buch, EBook und Hoerbuch gemeinsam in einer Liste."}, {"nr": 73, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Dynamische Bindung", "code": "m.getInfo(); // ruft automatisch die Buch- oder EBook-Version auf", "rule": "Zur Laufzeit entscheidet immer der echte Objekttyp."}, {"nr": 74, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "instanceof-Prüfung", "code": "if (m instanceof EBook) { ... }", "rule": "Prüft zur Laufzeit, ob ein Medium wirklich ein EBook ist."}, {"nr": 75, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Downcast nach instanceof", "code": "EBook eb = (EBook) m; eb.getDateigroesseMB();", "rule": "Ermöglicht Zugriff auf Spezial-Methoden der Unterklasse."}, {"nr": 76, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Abstrakte Oberklasse", "code": "public abstract class Fahrzeug { ... }", "rule": "Kann nicht direkt mit new Fahrzeug() erzeugt werden — nur Unterklassen!"}, {"nr": 77, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Abstrakte Methode", "code": "public abstract double berechneTarif(int std);", "rule": "Zwingt jede Unterklasse (Pkw, Lkw), eine eigene Berechnung zu schreiben."}, {"nr": 78, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Keine Mehrfachvererbung", "code": "class X extends A, B // VERBOTEN in Java!", "rule": "Java erlaubt nur genau eine Oberklasse nach extends."}, {"nr": 79, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Getter in Oberklasse spart Code", "code": "getTitel() einmal in Medium -> in Buch, EBook & Hoerbuch verfügbar", "rule": "Hauptvorteil von Vererbung: Kein Copy-Paste identischer Attribute/Methoden."}, {"nr": 80, "cat": "Vererbung", "sub": "extends, super & Polymorphie", "title": "Vererbung im Autohaus-Beispiel", "code": "Fahrzeug -> Pkw / Motorrad / Transporter", "rule": "Jede Fahrzeugart erbt marke & preis, hat aber eigene Tarife oder Extras."}, {"nr": 81, "cat": "Vererbung", "sub": "Buch-Beispiel", "title": "Buch Konstruktor ruft Medium auf", "code": "public Buch(String titel, String autor) { super(titel); this.autor = autor; }", "rule": "Immer zuerst super(...) für Oberklassen-Attribute, dann this.... für eigene."}, {"nr": 82, "cat": "Vererbung", "sub": "Buch-Beispiel", "title": "EBook erweitert Buch", "code": "public class EBook extends Buch { private double mb; ... }", "rule": "EBook ruft super(titel, autor) auf und fügt die Dateigröße hinzu."}, {"nr": 83, "cat": "Vererbung", "sub": "Buch-Beispiel", "title": "Titel aus EBook in Main abfragen", "code": "EBook e = new EBook(\"SOOP\", \"Richter\", 3.2); e.getTitel();", "rule": "getTitel() wird über Medium -> Buch -> EBook vererbt und ist direkt aufrufbar."}, {"nr": 84, "cat": "Vererbung", "sub": "Buch-Beispiel", "title": "Ausleihdauer je Medientyp überschreiben", "code": "@Override public int getAusleihTage() { return 14; }", "rule": "Medium hat z. B. 28 Tage, EBook überschreibt auf 14 Tage."}, {"nr": 85, "cat": "OOP & Getter", "sub": "Autohaus-Beispiel", "title": "Marke in anderer Klasse vergleichen", "code": "if (auto.getMarke().equals(\"VW\")) { treffer++; }", "rule": "Erst Getter aufrufen, dann .equals() auf das String-Ergebnis anwenden."}, {"nr": 86, "cat": "OOP & Getter", "sub": "Autohaus-Beispiel", "title": "Preis per Getter summieren", "code": "gesamt += a.getPreis();", "rule": "Direktes a.preis ist wegen private verboten — immer a.getPreis()."}, {"nr": 87, "cat": "OOP & Getter", "sub": "Autohaus-Beispiel", "title": "Methode gibt alle verfügbaren Autos aus", "code": "for (Auto a : bestand) { if (!a.isVerkauft()) System.out.println(a.getMarke()); }", "rule": "Kombiniert for-each, boolean-Getter und String-Getter."}, {"nr": 88, "cat": "OOP & Getter", "sub": "Parkhaus-Beispiel", "title": "Belegung in Prozent berechnen", "code": "public double getAuslastung() { return (belegt * 100.0) / kapazitaet; }", "rule": "100.0 (double!) verhindert Ganzzahldivision (sonst oft 0!)."}, {"nr": 89, "cat": "OOP & Getter", "sub": "Parkhaus-Beispiel", "title": "Einnahmen kumulieren", "code": "einnahmen += berechneKosten(stunden);", "rule": "Ein Attribut einnahmen speichert den Gesamtumsatz des Parkhauses."}, {"nr": 90, "cat": "OOP & Getter", "sub": "Parkhaus-Beispiel", "title": "Parkhaus-Status als String", "code": "return name + \": \" + getFreiePlaetze() + \" frei\";", "rule": "Ruft innerhalb der eigenen Klasse einfach getFreiePlaetze() auf."}, {"nr": 91, "cat": "Subprogrammierung", "sub": "Gebühren", "title": "Staffeltarif mit 3 Stufen", "code": "if (std <= 1) return 2.0; else if (std <= 4) return 5.0; else return 10.0;", "rule": "Reihenfolge von klein nach groß prüfen!"}, {"nr": 92, "cat": "Subprogrammierung", "sub": "Gebühren", "title": "Wochenend-Zuschlag", "code": "if (istWochenende) preis *= 1.15;", "rule": "Erhöht den Preis um 15 %."}, {"nr": 93, "cat": "Subprogrammierung", "sub": "Geldautomat", "title": "Restbetrag nach 100er und 50er", "code": "betrag %= 100; betrag %= 50;", "rule": "Jeder Schritt reduziert den Betrag für die nächstkleinere Scheingröße."}, {"nr": 94, "cat": "Subprogrammierung", "sub": "Geldautomat", "title": "Limit-Prüfung am Automaten", "code": "if (betrag > 500) return false;", "rule": "Typische Zusatzbedingung in Klausuren (Tageslimit)."}, {"nr": 95, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Zwei Werte tauschen (Dreieckstausch)", "code": "int tmp = a; a = b; b = tmp;", "rule": "Ohne Hilfsvariable tmp würde ein Wert überschrieben."}, {"nr": 96, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Durchschnitt berechnen", "code": "double avg = (double) summe / anzahl;", "rule": "Ohne (double)-Cast liefert int / int eine abgeschnittene Ganzzahl!"}, {"nr": 97, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Boolean direkt zurückgeben", "code": "return belegt < kapazitaet;", "rule": "Kürzer und sauberer als if (...) return true; else return false;"}, {"nr": 98, "cat": "Wiedereinstieg", "sub": "Grundlagen", "title": "Zeichenkette verknüpfen", "code": "String text = \"Platz \" + nr + \" ist frei\";", "rule": "+ verbindet Strings mit Zahlen automatisch zu einem neuen String."}, {"nr": 99, "cat": "Vererbung", "sub": "Fahrzeug-Beispiel", "title": "Lkw-Tarif mit Achsenzuschlag", "code": "@Override public double berechneGebuehr(int std) { return super.berechneGebuehr(std) + achsen * 1.5; }", "rule": "Nutzt die Grundgebühr aus Fahrzeug und addiert den Lkw-Zuschlag."}, {"nr": 100, "cat": "Vererbung", "sub": "Fahrzeug-Beispiel", "title": "E-Auto lädt kostenlos erste Stunde", "code": "int zahlStd = Math.max(0, std - 1); return super.berechneGebuehr(zahlStd);", "rule": "Math.max(0, ...) verhindert negative Stunden bei std == 0."}, {"nr": 101, "cat": "OOP & Getter", "sub": "Bankkonto-Beispiel", "title": "Überweisung zwischen zwei Konten", "code": "if (this.abheben(betrag)) { ziel.einzahlen(betrag); return true; }", "rule": "Ein Konto-Objekt ruft auf dem Ziel-Konto-Objekt ziel.einzahlen() auf!"}, {"nr": 102, "cat": "OOP & Getter", "sub": "Bankkonto-Beispiel", "title": "Kontoinhaber aus anderer Klasse lesen", "code": "String name = konto.getInhaber();", "rule": "Klassischer Getter-Aufruf über Objekt-Referenz."}, {"nr": 103, "cat": "Vererbung", "sub": "Sichtbarkeit", "title": "Wann protected statt private?", "code": "protected double preis; // wenn Unterklassen direkt rechnen sollen", "rule": "In der Klausur genau auf Aufgabenstellung achten: „privat“ = private, „geschützt/vererbt“ = protected."}, {"nr": 104, "cat": "Vererbung", "sub": "Sichtbarkeit", "title": "UML-Zeichen richtig lesen", "code": "- private   # protected   + public", "rule": "Diese 3 Symbole im UML-Klassendiagramm geben exakt die Java-Sichtbarkeit vor!"}];
+
+      // Theme sync
       const lightMedia = window.matchMedia("(prefers-color-scheme: light)");
       const themeBtn = document.getElementById("theme-btn");
       function getTheme() {
@@ -474,102 +819,105 @@ public class Main {
       });
       lightMedia.addEventListener("change", () => { if (getTheme() === "auto") applyTheme("auto"); });
 
-      function loadSet(k) { try { return new Set(JSON.parse(localStorage.getItem(k) || "[]")); } catch { return new Set(); } }
-      function saveSet(k, s) { try { localStorage.setItem(k, JSON.stringify([...s])); } catch {} }
-      const solvedSet = loadSet(QUIZ_KEY);
-      const blocksSet = loadSet(BLOCK_KEY);
+      // Countdown 03.02.2027
+      function updateCountdown() {
+        const exam = new Date("2027-02-03T09:00:00+01:00");
+        const diff = Math.max(0, Math.ceil((exam.getTime() - Date.now()) / 86400000));
+        document.getElementById("stat-days").textContent = `${diff} Tg.`;
+        document.getElementById("exam-pill").textContent = `Klausur: 03.02.2027 (${diff} Tage)`;
+      }
+
+      // Solved tracking
+      function loadSolved() { try { return new Set(JSON.parse(localStorage.getItem(SOLVED_KEY) || "[]")); } catch { return new Set(); } }
+      function saveSolved() { try { localStorage.setItem(SOLVED_KEY, JSON.stringify([...solved])); } catch {} }
+      const solved = loadSolved();
+
+      function updateStats() {
+        const total = MULTI.length + ORDERS.length + QUICK.length + BANK.length;
+        document.getElementById("stat-total").textContent = String(total);
+        document.getElementById("stat-solved").textContent = String(solved.size);
+        const multiDone = MULTI.filter((m) => solved.has(m.id)).length;
+        document.getElementById("multi-score").textContent = `${multiDone} / ${MULTI.length} gelöst`;
+      }
+
+      // Info Modal ("i"-Button)
+      const infoBackdrop = document.getElementById("info-modal-backdrop");
+      const openInfo = () => { infoBackdrop.hidden = false; };
+      const closeInfo = () => { infoBackdrop.hidden = true; };
+      document.getElementById("open-info-btn").addEventListener("click", openInfo);
+      document.getElementById("open-info-btn-2").addEventListener("click", openInfo);
+      document.getElementById("info-modal-close").addEventListener("click", closeInfo);
+      infoBackdrop.addEventListener("click", (e) => { if (e.target === infoBackdrop) closeInfo(); });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !infoBackdrop.hidden) closeInfo();
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        if (e.key.toLowerCase() === "i" && !["INPUT", "TEXTAREA", "SELECT"].includes(tag)) {
+          infoBackdrop.hidden = !infoBackdrop.hidden;
+        }
+      });
 
       // Tabs
-      const tabs = ["flow", "multi", "order", "bank", "sandbox"];
-      tabs.forEach((t) => {
-        document.getElementById(`tab-${t}`).addEventListener("click", () => {
-          tabs.forEach((x) => {
-            const on = x === t;
-            document.getElementById(`tab-${x}`).classList.toggle("active", on);
-            document.getElementById(`tab-${x}`).setAttribute("aria-selected", String(on));
-            document.getElementById(`panel-${x}`).hidden = !on;
+      const tabNames = ["start", "vererbung", "multi", "order", "bank", "spicker", "sandbox"];
+      tabNames.forEach((name) => {
+        document.getElementById(`tab-${name}`).addEventListener("click", () => {
+          tabNames.forEach((t) => {
+            const on = t === name;
+            document.getElementById(`tab-${t}`).classList.toggle("active", on);
+            document.getElementById(`tab-${t}`).setAttribute("aria-selected", String(on));
+            document.getElementById(`panel-${t}`).hidden = !on;
           });
         });
       });
 
-      // 1) Multi-Select / Fehlersuche / Ausgabe-Aufgaben
-      const MULTI = [
-        {
-          id: "m1", cat: "Import/Export", title: "Welche Aussagen zu import & Paketen in Java sind richtig?",
-          code: "package de.idx.app;\nimport de.idx.modell.Parkhaus;",
-          opts: [
-            "1: package muss als allererste Nicht-Kommentar-Zeile stehen.",
-            "2: import kopiert den Bytecode dauerhaft in die Ziel-Datei.",
-            "3: Nur public-Klassen aus anderen Paketen lassen sich sinnvoll importieren.",
-            "4: Mit import de.idx.modell.*; importiert man alle Klassen des Pakets."
-          ],
-          ans: [0, 2, 3],
-          exp: "Richtig sind 1, 3 und 4. Aussage 2 ist falsch: import macht Namen nur bekannt, es kopiert keinen Code."
-        },
-        {
-          id: "m2", cat: "Vererbung", title: "Welche Fehler stecken in dieser Vererbungs-Klasse?",
-          code: "public class ElektroAuto extends Auto {\n  public ElektroAuto() {\n    super();\n    this.marke = \"Tesla\"; // marke ist private in Auto\n  }\n}",
-          opts: [
-            "1: Auf private marke aus Auto darf in ElektroAuto nicht direkt zugegriffen werden.",
-            "2: extends ist falsch geschrieben.",
-            "3: Statt direktem Zugriff sollte setter/Konstruktor oder protected genutzt werden.",
-            "4: super() darf in einem Konstruktor nie stehen."
-          ],
-          ans: [0, 2],
-          exp: "1 und 3 sind richtig. private bleibt unsichtbar — auch für Unterklassen."
-        },
-        {
-          id: "m3", cat: "Ausgabe", title: "Welche Aussagen zur Trennung von Modell, Logik und Ausgabe stimmen?",
-          code: "// Schlechte Praxis: System.out.println() mitten in berechneGebuehr()",
-          opts: [
-            "1: Rechenmethoden sollten Werte per return zurückgeben statt nur zu drucken.",
-            "2: Saubere Trennung erleichtert Tests und Wiederverwendung.",
-            "3: In Java darf man System.out.println() nur in einer separaten Klasse aufrufen.",
-            "4: Die Main-Methode koordiniert Eingabe, Aufruf und Ausgabe."
-          ],
-          ans: [0, 1, 3],
-          exp: "1, 2 und 4 sind richtig. Aussage 3 ist zu streng: System.out.println() ist überall erlaubt, gehört aber meist in die UI/Main-Schicht."
-        },
-        {
-          id: "m4", cat: "OOP", title: "Was stimmt bei Konstruktoren & Kapselung?",
-          code: "public class Konto {\n  private double saldo;\n  public Konto(double saldo) { this.saldo = saldo; }\n}",
-          opts: [
-            "1: Der Konstruktor hat denselben Namen wie die Klasse.",
-            "2: Ein Konstruktor besitzt keinen Rückgabetyp (nicht mal void).",
-            "3: this.saldo unterscheidet das Attribut vom Parameter saldo.",
-            "4: private Attribute lassen sich von außen per k.saldo = 0 überschreiben."
-          ],
-          ans: [0, 1, 2],
-          exp: "1, 2 und 3 sind richtig. 4 ist falsch — genau das verhindert private."
-        },
-        {
-          id: "m5", cat: "Ausgabe", title: "Welche Zeilen liefern bei diesem Parkhaus-Aufruf true / 18.0?",
-          code: "Parkhaus ph = new Parkhaus(10, 3.0);\nboolean ok = ph.einfahren();\ndouble sum = ph.berechneKosten(6);",
-          opts: [
-            "1: ok ist true (weil 0 < 10).",
-            "2: sum ist 18.0 (6 * 3.0).",
-            "3: Nach einfahren() sind noch 9 Plätze frei.",
-            "4: berechneKosten(6) ändert belegt auf 6."
-          ],
-          ans: [0, 1, 2],
-          exp: "1, 2 und 3 sind richtig. berechneKosten() rechnet nur und verändert belegt nicht."
-        }
-      ];
+      // Tab 1: Quick Warmup Cards
+      let quickAllOpen = false;
+      function renderQuick() {
+        const g = document.getElementById("quick-grid"); g.textContent = "";
+        QUICK.forEach(([q, a], idx) => {
+          const box = document.createElement("div");
+          box.style.cssText = "padding:0.75rem 0.9rem;border-radius:12px;border:1px solid var(--border);background:var(--surface-subtle);display:flex;flex-direction:column;gap:0.4rem;";
+          const title = document.createElement("div");
+          title.style.cssText = "font-size:0.86rem;font-weight:660;color:var(--text);";
+          title.textContent = `${idx + 1}. ${q}`;
+          const ans = document.createElement("div");
+          ans.className = "feedback-box";
+          ans.style.padding = "0.5rem 0.7rem";
+          ans.hidden = !quickAllOpen;
+          ans.textContent = a;
+          const btn = document.createElement("button");
+          btn.type = "button"; btn.className = "btn sm"; btn.style.alignSelf = "flex-start";
+          btn.textContent = quickAllOpen ? "Antwort ausblenden" : "Antwort zeigen";
+          btn.addEventListener("click", () => {
+            ans.hidden = !ans.hidden;
+            btn.textContent = ans.hidden ? "Antwort zeigen" : "Antwort ausblenden";
+            if (!ans.hidden) { solved.add(`q_${idx}`); saveSolved(); updateStats(); }
+          });
+          box.append(title, btn, ans);
+          g.appendChild(box);
+        });
+      }
+      document.getElementById("quick-toggle-all-btn").addEventListener("click", () => {
+        quickAllOpen = !quickAllOpen;
+        renderQuick();
+      });
 
-      let multiCat = "Alle", multiIdx = 0, multiSelected = new Set(), multiScore = 0;
+      // Tab 3: Multi-Select (20)
+      let multiCat = "Alle", multiIdx = 0, multiSelected = new Set();
       function getMultiList() { return multiCat === "Alle" ? MULTI : MULTI.filter((m) => m.cat === multiCat); }
       function renderMultiFilters() {
         const w = document.getElementById("multi-filters"); w.textContent = "";
-        ["Alle", "Import/Export", "Vererbung", "Ausgabe", "OOP"].forEach((c) => {
+        ["Alle", "Vererbung", "Getter & Klassen", "Sichtbarkeit", "Grundlagen", "Subprogrammierung"].forEach((c) => {
           const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (multiCat === c ? " active" : "");
-          b.textContent = c; b.addEventListener("click", () => { multiCat = c; multiIdx = 0; multiSelected.clear(); renderMultiFilters(); renderMulti(); });
+          b.textContent = c;
+          b.addEventListener("click", () => { multiCat = c; multiIdx = 0; multiSelected.clear(); renderMultiFilters(); renderMulti(); });
           w.appendChild(b);
         });
       }
       function renderMulti() {
         const list = getMultiList();
         const item = list[multiIdx % list.length];
-        document.getElementById("multi-meta").textContent = `${item.cat} · Aufgabe ${(multiIdx % list.length) + 1}/${list.length}`;
+        document.getElementById("multi-meta").textContent = `${item.cat} · Aufgabe ${(multiIdx % list.length) + 1} / ${list.length}`;
+        document.getElementById("multi-level").textContent = item.level;
         document.getElementById("multi-title").textContent = item.title;
         const codeEl = document.getElementById("multi-code");
         if (item.code) { codeEl.textContent = item.code; codeEl.hidden = false; } else { codeEl.hidden = true; }
@@ -592,63 +940,36 @@ public class Main {
         const item = list[multiIdx % list.length];
         const ansSet = new Set(item.ans);
         const btns = document.querySelectorAll("#multi-options .opt-btn");
-        let exact = multiSelected.size === ansSet.size && [...multiSelected].every((x) => ansSet.has(x));
+        const exact = multiSelected.size === ansSet.size && [...multiSelected].every((x) => ansSet.has(x));
         btns.forEach((b, i) => {
           b.classList.remove("selected", "correct", "wrong");
           if (ansSet.has(i)) b.classList.add("correct");
           else if (multiSelected.has(i)) b.classList.add("wrong");
         });
-        const fb = document.getElementById("multi-feedback");
-        fb.hidden = false;
+        const fb = document.getElementById("multi-feedback"); fb.hidden = false;
         if (exact) {
-          fb.textContent = `✓ Perfekt getroffen! ${item.exp}`;
-          if (!solvedSet.has(item.id)) { solvedSet.add(item.id); saveSet(QUIZ_KEY, solvedSet); multiScore += 10; }
+          fb.textContent = `✓ Exakt richtig! ${item.exp}`;
+          solved.add(item.id); saveSolved(); updateStats();
         } else {
-          fb.textContent = `✕ Noch nicht exakt. ${item.exp}`;
+          fb.textContent = `✕ Noch nicht komplett richtig. ${item.exp}`;
         }
-        document.getElementById("multi-score").textContent = `${multiScore} Punkte`;
-        updateStats();
       });
       document.getElementById("multi-clear-btn").addEventListener("click", () => { multiSelected.clear(); renderMulti(); });
       document.getElementById("multi-prev-btn").addEventListener("click", () => { multiIdx = (multiIdx - 1 + getMultiList().length) % getMultiList().length; multiSelected.clear(); renderMulti(); });
       document.getElementById("multi-next-btn").addEventListener("click", () => { multiIdx = (multiIdx + 1) % getMultiList().length; multiSelected.clear(); renderMulti(); });
 
-      // 2) Reihenfolge-Aufgaben
-      const ORDERS = [
-        {
-          id: "o1", title: "Aufbau einer Java-Klasse mit Import & Vererbung",
-          prompt: "Bringe die 5 Code-Zeilen in die richtige Reihenfolge von oben nach unten.",
-          steps: [
-            "package de.idx.modell;",
-            "import de.idx.basis.Fahrzeug;",
-            "public class Pkw extends Fahrzeug {",
-            "  public Pkw(String marke) { super(marke); }",
-            "}"
-          ]
-        },
-        {
-          id: "o2", title: "Trennung: Objekt erzeugen, Logik rufen, ausgeben",
-          prompt: "Ordne die Schritte in der Main-Methode richtig an.",
-          steps: [
-            "Parkhaus ph = new Parkhaus(\"Zentrum\", 50, 2.5);",
-            "boolean ok = ph.einfahren();",
-            "double kosten = ph.berechneKosten(3);",
-            "System.out.println(\"Einfahrt: \" + ok + \", Kosten: \" + kosten);"
-          ]
-        },
-        {
-          id: "o3", title: "Geldautomat: Prüfung vor Stückelung",
-          prompt: "Setze die Schritte für die Auszahlung in die logische Reihenfolge.",
-          steps: [
-            "if (betrag <= 0 || betrag % 5 != 0) return;",
-            "int[] scheine = {100, 50, 20, 10, 5};",
-            "int anzahl = betrag / schein;",
-            "betrag = betrag % schein;"
-          ]
-        }
-      ];
-
-      let orderIdx = 0, currentOrder = [];
+      // Tab 4: Ordering (12)
+      let orderCat = "Alle", orderIdx = 0, currentOrder = [];
+      function getOrderList() { return orderCat === "Alle" ? ORDERS : ORDERS.filter((o) => o.cat === orderCat); }
+      function renderOrderFilters() {
+        const w = document.getElementById("order-filters"); w.textContent = "";
+        ["Alle", "Grundlagen", "Subprogrammierung", "OOP", "Getter & Klassen", "Vererbung"].forEach((c) => {
+          const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (orderCat === c ? " active" : "");
+          b.textContent = c;
+          b.addEventListener("click", () => { orderCat = c; orderIdx = 0; renderOrderFilters(); loadOrderTask(); });
+          w.appendChild(b);
+        });
+      }
       function shuffleArr(arr) {
         const a = [...arr];
         for (let i = a.length - 1; i > 0; i--) {
@@ -659,9 +980,10 @@ public class Main {
         return a;
       }
       function loadOrderTask() {
-        const task = ORDERS[orderIdx % ORDERS.length];
+        const list = getOrderList();
+        const task = list[orderIdx % list.length];
         currentOrder = shuffleArr(task.steps);
-        document.getElementById("order-meta").textContent = `Reihenfolge ${(orderIdx % ORDERS.length) + 1} / ${ORDERS.length}`;
+        document.getElementById("order-meta").textContent = `${task.cat} · Reihenfolge ${(orderIdx % list.length) + 1} / ${list.length}`;
         document.getElementById("order-title").textContent = task.title;
         document.getElementById("order-prompt").textContent = task.prompt;
         document.getElementById("order-feedback").hidden = true;
@@ -681,7 +1003,8 @@ public class Main {
         });
       }
       document.getElementById("order-check-btn").addEventListener("click", () => {
-        const task = ORDERS[orderIdx % ORDERS.length];
+        const list = getOrderList();
+        const task = list[orderIdx % list.length];
         const rows = document.querySelectorAll("#order-list .order-row");
         let allOk = true;
         rows.forEach((r, i) => {
@@ -691,74 +1014,21 @@ public class Main {
         });
         const fb = document.getElementById("order-feedback"); fb.hidden = false;
         if (allOk) {
-          fb.textContent = "✓ Exakte Reihenfolge! So baut man die Datei sauber auf.";
-          blocksSet.add(task.id); saveSet(BLOCK_KEY, blocksSet); updateStats();
+          fb.textContent = "✓ Perfekte Reihenfolge!";
+          solved.add(task.id); saveSolved(); updateStats();
         } else {
-          fb.textContent = "✕ Grüne Zeilen stimmen, rote Zeilen noch mit ↑/↓ tauschen.";
+          fb.textContent = "✕ Grüne Zeilen sitzen richtig, rote Zeilen noch mit ↑/↓ tauschen.";
         }
       });
       document.getElementById("order-shuffle-btn").addEventListener("click", loadOrderTask);
-      document.getElementById("order-prev-btn").addEventListener("click", () => { orderIdx = (orderIdx - 1 + ORDERS.length) % ORDERS.length; loadOrderTask(); });
-      document.getElementById("order-next-btn").addEventListener("click", () => { orderIdx = (orderIdx + 1) % ORDERS.length; loadOrderTask(); });
+      document.getElementById("order-prev-btn").addEventListener("click", () => { orderIdx = (orderIdx - 1 + getOrderList().length) % getOrderList().length; loadOrderTask(); });
+      document.getElementById("order-next-btn").addEventListener("click", () => { orderIdx = (orderIdx + 1) % getOrderList().length; loadOrderTask(); });
 
-      // 3) 104-Item Question Bank (generated deterministically from 4 core SOOP modules)
-      const BANK_MODULES = [
-        { cat: "Import/Export", prefix: "Paket & Import", items: [
-          ["package-Deklaration steht oben", "Ja — vor allen import-Anweisungen.", "package de.idx.modell;"],
-          ["import holt Klassen aus anderen Paketen", "Ja — spart den vollqualifizierten Namen.", "import java.util.Scanner;"],
-          ["Wildcard-Import *", "Importiert alle Klassen eines Pakets, nicht Unterpakete.", "import java.util.*;"],
-          ["Kein export-Keyword wie in JS", "Sichtbarkeit steuert public / package-private.", "public class Service {}"],
-          ["Namenskonflikt bei zwei Klassen", "Vollqualifizierter Name löst Mehrdeutigkeit auf.", "java.util.List<String>"],
-          ["Zirkuläre Paketabhängigkeiten", "Vermeiden durch saubere Schichten (Modell / Service / UI).", "src/de/idx/app/Main.java"],
-        ]},
-        { cat: "Vererbung", prefix: "extends & super", items: [
-          ["extends erbt Attribute & Methoden", "Unterklasse erweitert Oberklasse (is-a).", "class Pkw extends Fahrzeug {}"],
-          ["super(...) ruft Oberklassen-Konstruktor", "Muss erste Zeile im Unterklassen-Konstruktor sein.", "super(marke, preis);"],
-          ["@Override überschreibt Verhalten", "Eigene Berechnung in Unterklasse (z. B. Tarif).", "@Override double berechnePreis()"],
-          ["Mehrfachvererbung von Klassen", "In Java nicht erlaubt; dafür Interfaces.", "implements Zahlbar"],
-          ["Polymorphie mit Oberklassentyp", "Fahrzeug f = new Pkw(...); ruft Pkw-Logik auf.", "Fahrzeug f = new Pkw();"],
-          ["protected für Unterklassen", "Sichtbar in Unterklassen, verborgen für Fremde.", "protected int plaetze;"],
-        ]},
-        { cat: "Trennung", prefix: "Architektur & Ausgabe", items: [
-          ["Modell-Klasse hält nur Zustand", "Keine UI-Texte oder Scanner-Logik im Modell.", "private int belegt;"],
-          ["Service-Klasse kapselt Tarife", "Gebühren & Prüfungen an einer Stelle.", "berechneParkgebuehr(std)"],
-          ["Main-Klasse führt zusammen", "Instanziiert Objekte und gibt Ergebnisse aus.", "System.out.printf(\"%.2f\", sum);"],
-          ["return statt print in Rechenmethoden", "Erlaubt Weiterrechnen und Unit-Tests.", "return brutto;"],
-          ["Scanner schließen / try-with-resources", "Verhindert Ressourcenlecks bei Eingaben.", "try (Scanner sc = ...) {}"],
-          ["String-Vergleich mit equals", "Verhindert Referenzfehler bei Eingaben.", "wahl.equals(\"JA\")"],
-        ]},
-        { cat: "Prüfungspraxis", prefix: "Parkhaus, Automat & Gebühren", items: [
-          ["Einfahrt-Guard", "Prüft belegt < kapazitaet vor Inkrement.", "if (belegt < kap) belegt++;"],
-          ["Ausfahrt-Guard", "Prüft belegt > 0 vor Dekrement.", "if (belegt > 0) belegt--;"],
-          ["Tagesmaximum bei Gebühren", "Begrenzt Endpreis nach oben.", "Math.min(summe, 15.0)"],
-          ["Modulo % für Scheine", "Restbetrag für kleinere Scheine.", "rest = betrag % 50;"],
-          ["Ganzzahldivision /", "Anzahl großer Scheine berechnen.", "int fuffziger = betrag / 50;"],
-          ["Autohaus-Bestand filtern", "Nur nicht verkaufte Autos summieren.", "if (!a.isVerkauft())"],
-        ]}
-      ];
-
-      const BANK = [];
-      let nId = 1;
-      for (let round = 1; round <= 5; round++) {
-        for (const mod of BANK_MODULES) {
-          for (const [t, exp, code] of mod.items) {
-            if (BANK.length >= 104) break;
-            BANK.push({
-              nr: nId++,
-              cat: mod.cat,
-              title: `${mod.prefix} #${nId - 1}: ${t}`,
-              exp,
-              code,
-              check: `Richtig? → ${exp} (Runde ${round})`
-            });
-          }
-        }
-      }
-
+      // Tab 5: 104-Item Question Bank
       let bankCat = "Alle", bankSearch = "";
       function renderBankFilters() {
         const w = document.getElementById("bank-filters"); w.textContent = "";
-        ["Alle", "Import/Export", "Vererbung", "Trennung", "Prüfungspraxis"].forEach((c) => {
+        ["Alle", "Wiedereinstieg", "Subprogrammierung", "OOP & Getter", "Vererbung"].forEach((c) => {
           const b = document.createElement("button"); b.type = "button"; b.className = "chip" + (bankCat === c ? " active" : "");
           b.textContent = c; b.addEventListener("click", () => { bankCat = c; renderBankFilters(); renderBank(); });
           w.appendChild(b);
@@ -766,24 +1036,26 @@ public class Main {
       }
       function renderBank() {
         const q = bankSearch.trim().toLowerCase();
-        const filtered = BANK.filter((item) => {
-          if (bankCat !== "Alle" && item.cat !== bankCat) return false;
-          return !q || `${item.title} ${item.exp} ${item.code}`.toLowerCase().includes(q);
+        const filtered = BANK.filter((it) => {
+          if (bankCat !== "Alle" && it.cat !== bankCat) return false;
+          return !q || `${it.title} ${it.code} ${it.rule} ${it.sub}`.toLowerCase().includes(q);
         });
         document.getElementById("bank-count").textContent = `${filtered.length} / ${BANK.length} Einträge`;
         const w = document.getElementById("bank-list"); w.textContent = "";
-        filtered.slice(0, 40).forEach((item) => {
+        filtered.forEach((it) => {
           const card = document.createElement("article"); card.className = "card";
           const head = document.createElement("div"); head.className = "task-head";
-          const h3 = document.createElement("h3"); h3.textContent = item.title;
-          const p = document.createElement("span"); p.className = "pill indigo"; p.textContent = item.cat;
+          const h3 = document.createElement("h3"); h3.textContent = `#${it.nr} · ${it.title}`;
+          const p = document.createElement("span"); p.className = "pill indigo"; p.textContent = `${it.cat} · ${it.sub}`;
           head.append(h3, p);
-          const pre = document.createElement("pre"); pre.className = "code"; pre.textContent = item.code;
-          const ans = document.createElement("div"); ans.className = "feedback-box"; ans.hidden = true; ans.textContent = item.check;
-          const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn sm"; btn.textContent = "Antwort & Regel zeigen";
+          const pre = document.createElement("pre"); pre.className = "code"; pre.textContent = it.code;
+          const ans = document.createElement("div"); ans.className = "feedback-box"; ans.hidden = true; ans.textContent = it.rule;
+          const btn = document.createElement("button"); btn.type = "button"; btn.className = "btn sm"; btn.style.alignSelf = "flex-start";
+          btn.textContent = "Erklärung & Regel zeigen";
           btn.addEventListener("click", () => {
             ans.hidden = !ans.hidden;
-            if (!ans.hidden && !solvedSet.has(`b_${item.nr}`)) { solvedSet.add(`b_${item.nr}`); saveSet(QUIZ_KEY, solvedSet); updateStats(); }
+            btn.textContent = ans.hidden ? "Erklärung & Regel zeigen" : "Erklärung ausblenden";
+            if (!ans.hidden) { solved.add(`b_${it.nr}`); saveSolved(); updateStats(); }
           });
           card.append(head, pre, btn, ans);
           w.appendChild(card);
@@ -791,15 +1063,19 @@ public class Main {
       }
       document.getElementById("bank-search").addEventListener("input", (e) => { bankSearch = e.target.value; renderBank(); });
 
-      // 4) Sandbox
+      // Tab 6: Print Spicker
+      document.getElementById("print-spicker-btn").addEventListener("click", () => window.print());
+
+      // Tab 7: Live Sandbox
       const SB_PRESETS = {
-        inheritance: `class Fahrzeug {\n  constructor(marke, grundPreis) { this.marke = marke; this.grundPreis = grundPreis; }\n  berechnePreis(std) { return this.grundPreis * std; }\n}\nclass Pkw extends Fahrzeug {\n  constructor(marke, grundPreis, rabatt) { super(marke, grundPreis); this.rabatt = rabatt; }\n  berechnePreis(std) { return super.berechnePreis(std) * (1 - this.rabatt); }\n}\nconst p = new Pkw("VW Golf", 2.5, 0.1);\nconsole.log("Pkw 4h:", p.berechnePreis(4).toFixed(2), "EUR");`,
-        separation: `// Modell\nclass Parkhaus { constructor(cap, rate) { this.cap = cap; this.rate = rate; this.busy = 0; } }\n// Service (Logik)\nfunction einfahren(ph) { if (ph.busy < ph.cap) { ph.busy++; return true; } return false; }\n// Main (Zusammenführung & Ausgabe)\nconst ph = new Parkhaus(3, 2.0);\nconsole.log("Auto 1:", einfahren(ph), "Auto 2:", einfahren(ph), "Frei:", ph.cap - ph.busy);`,
-        parkhaus: `const scheine = [100, 50, 20, 10, 5];\nlet rest = 285;\nfor (const s of scheine) { const n = Math.floor(rest / s); rest %= s; if (n) console.log(n + "x " + s + " EUR"); }`
+        buch: `class Medium {\n  constructor(titel, preis) { this.titel = titel; this.preis = preis; }\n  getTitel() { return this.titel; }\n  getInfo() { return this.titel + " (" + this.preis + " EUR)"; }\n}\nclass Buch extends Medium {\n  constructor(titel, preis, seiten) {\n    super(titel, preis); // gibt Daten an Medium weiter!\n    this.seiten = seiten;\n  }\n  getInfo() { return super.getInfo() + ", " + this.seiten + " Seiten"; }\n}\nclass EBook extends Buch {\n  constructor(titel, preis, seiten, mb) {\n    super(titel, preis, seiten);\n    this.mb = mb;\n  }\n  getInfo() { return super.getInfo() + " [" + this.mb + " MB]"; }\n}\n\nconst b = new Buch("Java Grundlagen", 29.90, 320);\nconst e = new EBook("OOP kompakt", 14.90, 180, 3.4);\nconsole.log(b.getInfo());\nconsole.log(e.getInfo());\nconsole.log("Geerbter Getter aus Medium:", e.getTitel());`,
+        autohaus: `class Auto {\n  constructor(marke, preis) { this.marke = marke; this.preis = preis; this.verkauft = false; }\n  getMarke() { return this.marke; }\n  getPreis() { return this.preis; }\n  verkaufen() { this.verkauft = true; }\n}\nclass Autohaus {\n  constructor(name) { this.name = name; this.bestand = []; }\n  aufnehmen(auto) { this.bestand.push(auto); }\n  druckeVerfuegbare() {\n    for (const a of this.bestand) {\n      if (!a.verkauft) console.log("Verfuegbar:", a.getMarke(), "-", a.getPreis(), "EUR");\n    }\n  }\n}\n\nconst ah = new Autohaus("Autohaus Ratingen");\nconst a1 = new Auto("VW Golf", 22000);\nconst a2 = new Auto("Audi A3", 28500);\nah.aufnehmen(a1); ah.aufnehmen(a2);\na1.verkaufen();\nah.druckeVerfuegbare();`,
+        parkhaus: `class Parkhaus {\n  constructor(name, kap, preis) { this.name = name; this.kap = kap; this.preis = preis; this.belegt = 0; }\n  einfahren() { if (this.belegt < this.kap) { this.belegt++; return true; } return false; }\n  getFreiePlaetze() { return this.kap - this.belegt; }\n  berechneKosten(std) { return std <= 0 ? 0 : Math.min(std * this.preis, 15.0); }\n}\nconst ph = new Parkhaus("Zentrum", 2, 2.5);\nconsole.log("Einfahrt 1:", ph.einfahren(), "| Frei:", ph.getFreiePlaetze());\nconsole.log("Einfahrt 2:", ph.einfahren(), "| Frei:", ph.getFreiePlaetze());\nconsole.log("Einfahrt 3:", ph.einfahren(), "| Frei:", ph.getFreiePlaetze());\nconsole.log("Kosten 8h (gedeckt auf 15):", ph.berechneKosten(8), "EUR");`,
+        geldautomat: `function stueckeln(betrag) {\n  if (betrag <= 0 || betrag % 5 !== 0) { console.log("Ungueltiger Betrag!"); return; }\n  for (const s of [100, 50, 20, 10, 5]) {\n    const n = Math.floor(betrag / s);\n    betrag %= s;\n    if (n > 0) console.log(n + " x " + s + " EUR");\n  }\n}\nstueckeln(185);`
       };
       const sbCode = document.getElementById("sb-code");
       const sbPreset = document.getElementById("sb-preset");
-      sbCode.value = SB_PRESETS.inheritance;
+      sbCode.value = SB_PRESETS.buch;
       sbPreset.addEventListener("change", () => { sbCode.value = SB_PRESETS[sbPreset.value] || ""; });
       document.getElementById("sb-run-btn").addEventListener("click", () => {
         const logs = [];
@@ -811,15 +1087,12 @@ public class Main {
         }
       });
 
-      function updateStats() {
-        document.getElementById("stat-bank").textContent = String(BANK.length + MULTI.length + ORDERS.length);
-        document.getElementById("stat-quiz").textContent = String(solvedSet.size);
-        document.getElementById("stat-blocks").textContent = `${blocksSet.size}/${ORDERS.length}`;
-      }
-
+      // Boot
       applyTheme(getTheme());
+      updateCountdown();
+      renderQuick();
       renderMultiFilters(); renderMulti();
-      loadOrderTask();
+      renderOrderFilters(); loadOrderTask();
       renderBankFilters(); renderBank();
       updateStats();
     })();
