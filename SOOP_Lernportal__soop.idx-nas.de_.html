@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOOP Lernportal (soop.idx-nas.de)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Benutzerdefinierte Scrollbars und feine Übergänge */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.6); }
+
+    .code-block {
+      background-color: #0f172a;
+      color: #e2e8f0;
+      border: 1px solid #1e293b;
+      border-radius: 0.75rem;
+      font-family: 'JetBrains Mono', 'Fira Code', 'Consolas', 'Courier New', monospace;
+      font-size: 0.875rem;
+      line-height: 1.55;
+      overflow-x: auto;
+    }
+    .code-kw { color: #c084fc; font-weight: 600; }
+    .code-type { color: #38bdf8; }
+    .code-str { color: #86efac; }
+    .code-com { color: #64748b; font-style: italic; }
+    .code-num { color: #fbbf24; }
+    .code-fn { color: #f472b6; }
+
+    /* Sanfte Einblend-Animation für Tabs */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-fade { animation: fadeIn 0.22s ease-out; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200 min-h-screen flex flex-col">
+
+  <!-- Toast Benachrichtigung (statt alert) -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden px-4 py-3 rounded-xl shadow-lg bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900 text-sm font-medium flex items-center gap-2 transition-all">
+    <span id="toast-msg">Aktion erfolgreich</span>
+  </div>
+
+  <!-- Bestätigungs-Modal für Reset (statt confirm) -->
+  <div id="reset-modal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl">
+      <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Fortschritt wirklich zurücksetzen?</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-400 mb-6">
+        Alle beantworteten Aufgaben, deine richtige Quote und deine eigenen Code-Entwürfe werden dauerhaft aus dem lokalen Speicher gelöscht.
+      </p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeResetModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+          Abbrechen
+        </button>
+        <button onclick="confirmReset()" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white transition">
+          Ja, zurücksetzen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <!-- Logo & Titel -->
+        <div class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-cyan-500 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20">
+              &lt;/&gt;
+            </div>
+            <div>
+              <h1 class="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                SOOP Lernportal
+              </h1>
+              <p class="text-xs font-mono text-indigo-600 dark:text-indigo-400">
+                soop.idx-nas.de
+              </p>
+            </div>
+          </div>
+
+          <!-- Mobile Theme Toggle -->
+          <button onclick="toggleTheme()" class="lg:hidden p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Dark/Light Mode umschalten">
+            <span class="theme-icon">🌙</span>
+          </button>
+        </div>
+
+        <!-- Countdown, Fortschritt & Aktionen -->
+        <div class="flex flex-wrap items-center gap-3 sm:gap-4">
+          <!-- Countdown -->
+          <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 border border-indigo-200/70 dark:border-indigo-800/70">
+            <span class="text-sm">⏳</span>
+            <div class="text-xs">
+              <div class="text-indigo-600 dark:text-indigo-400 font-semibold leading-none mb-0.5">Prüfung: 03.02.2027</div>
+              <div id="countdown" class="font-mono font-bold text-slate-800 dark:text-slate-100 leading-none">Lade...</div>
+            </div>
+          </div>
+
+          <!-- Gesamtfortschritt -->
+          <div class="flex-1 sm:flex-initial min-w-[200px]">
+            <div class="flex justify-between text-xs mb-1">
+              <span class="font-medium text-slate-600 dark:text-slate-300">
+                Fortschritt: <strong id="stat-done">0</strong>/<span id="stat-total">0</span>
+              </span>
+              <span class="font-medium text-emerald-600 dark:text-emerald-400">
+                Quote: <strong id="stat-accuracy">0%</strong>
+              </span>
+            </div>
+            <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-800 overflow-hidden">
+              <div id="progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-all duration-300" style="width: 0%"></div>
+            </div>
+          </div>
+
+          <!-- Reset & Desktop Theme Toggle -->
+          <div class="flex items-center gap-2">
+            <button onclick="openResetModal()" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-100 hover:bg-rose-100 text-slate-700 hover:text-rose-700 dark:bg-slate-800 dark:hover:bg-rose-950/70 dark:text-slate-300 dark:hover:text-rose-300 transition">
+              Reset
+            </button>
+            <button onclick="toggleTheme()" class="hidden lg:flex p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition" title="Dark/Light Mode umschalten">
+              <span class="theme-icon">🌙</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Tab-Navigation -->
+    <nav class="lg:hidden border-t border-slate-200 dark:border-slate-800 overflow-x-auto bg-white dark:bg-slate-900">
+      <div class="flex px-2 py-2 gap-1.5 min-w-max" id="mobile-nav"></div>
+    </nav>
+  </header>
+
+  <!-- Hauptlayout: Sidebar + Content -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 flex flex-col lg:flex-row gap-6">
+    <!-- Desktop Sidebar -->
+    <aside class="hidden lg:block w-64 shrink-0">
+      <div class="sticky top-24 space-y-6">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-3 shadow-sm">
+          <div class="px-3 py-2 text-xs font-semibold uppercase tracking-wider text-slate-400">
+            Navigation
+          </div>
+          <nav class="space-y-1" id="desktop-nav"></nav>
+        </div>
+
+        <!-- Kleiner Homelab-Info-Block -->
+        <div class="bg-gradient-to-br from-slate-900 to-indigo-950 text-slate-100 rounded-2xl p-4 border border-slate-800 shadow-sm">
+          <div class="flex items-center gap-2 text-xs font-mono text-emerald-400 mb-2">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            localStorage aktiv
+          </div>
+          <p class="text-xs text-slate-300 leading-relaxed">
+            Dein Lernstand wird automatisch im Browser gespeichert. Übe jeden Tag ein paar Aufgaben bis zum 03.02.2027!
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Hauptbereich -->
+    <main id="main-content" class="flex-1 min-w-0">
+      <!-- Wird dynamisch per JavaScript befüllt -->
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+      <span>SOOP Lernportal · Strukturierte und objektorientierte Programmierung</span>
+      <span class="font-mono">soop.idx-nas.de</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. NAVIGATIONS-DEFINITION
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: 'overview', label: 'Übersicht', shortLabel: 'Übersicht', icon: '🏠' },
+      { id: 'task1', label: 'Aufgabe 1: Formulare & Grundlagen', shortLabel: 'Aufgabe 1', icon: '📝' },
+      { id: 'task23', label: 'Aufgabe 2 & 3: Funktionen & Logik', shortLabel: 'Aufgabe 2 & 3', icon: '⚙️' },
+      { id: 'task4', label: 'Aufgabe 4: OOP (Objektorientierung)', shortLabel: 'Aufgabe 4: OOP', icon: '🧩' },
+      { id: 'examples', label: 'Musterbeispiele & Spickzettel', shortLabel: 'Beispiele', icon: '📚' }
+    ];
+
+    // =========================================================================
+    // 2. ÜBUNGSAUFGABEN (21 Aufgaben gesamt)
+    // =========================================================================
+    const QUESTIONS = [
+      // ----------------- AUFGABE 1: FORMULARE & GRUNDLAGEN (6) -----------------
+      {
+        id: 't1_1',
+        section: 'task1',
+        type: 'mc',
+        badge: 'Was ist richtig?',
+        title: 'Eingabewert aus einem Formular in eine Ganzzahl umwandeln',
+        prompt: 'Ein Benutzer gibt in ein Formularfeld das Alter ein. Es liegt zunächst als <code>String</code> vor (z. B. <code>"21"</code>). Wie wandelst du den Text korrekt in ein <code>int</code> um?',
+        code: `String eingabe = txtAlter.getText();\n// Wie geht es weiter?`,
+        options: [
+          'int alter = (int) eingabe;',
+          'int alter = Integer.parseInt(eingabe);',
+          'int alter = eingabe.toInt();',
+          'int alter = String.parseInt(eingabe);'
+        ],
+        correct: 1,
+        explanation: 'In Java lassen sich <code>String</code>-Objekte nicht direkt mit <code>(int)</code> casten. Für Ganzzahlen nutzt man immer <code>Integer.parseInt(eingabe)</code> (und für Kommazahlen <code>Double.parseDouble(eingabe)</code>).'
+      },
+      {
+        id: 't1_2',
+        section: 'task1',
+        type: 'bug',
+        badge: 'Sieht das richtig aus?',
+        title: 'String-Vergleich im Login-Formular',
+        prompt: 'Der folgende Code soll prüfen, ob im Textfeld das Wort <code>"admin"</code> eingegeben wurde. Sieht das richtig aus?',
+        code: `String benutzer = txtUser.getText();\nif (benutzer == "admin") {\n    lblStatus.setText("Zugriff erlaubt");\n}`,
+        options: [
+          'Ja, das ist vollkommen korrekt.',
+          'Nein: Strings müssen mit benutzer.equals("admin") verglichen werden.',
+          'Nein: Man muss === statt == verwenden.'
+        ],
+        correct: 1,
+        explanation: 'In Java vergleicht <code>==</code> bei Objekten (wie <code>String</code>) nur die Speicheradresse (Referenz) und <strong>nicht</strong> den Inhalt. Richtig ist: <code>benutzer.equals("admin")</code>.'
+      },
+      {
+        id: 't1_3',
+        section: 'task1',
+        type: 'mc',
+        badge: 'Was ist richtig?',
+        title: 'Passenden Datentyp wählen',
+        prompt: 'Für ein Bestellformular brauchst du eine Variable, die den Preis eines Produkts (z. B. <code>19.99</code>) speichert, sowie eine Variable für „Expressversand gewählt?“ (ja/nein). Welche Kombination ist richtig?',
+        options: [
+          'int preis; String express;',
+          'double preis; boolean express;',
+          'boolean preis; double express;',
+          'String preis; char express;'
+        ],
+        correct: 1,
+        explanation: 'Kommazahlen wie Preise werden mit <code>double</code> gespeichert. Für einen Wahrheitswert (ja/nein, wahr/falsch) verwendet man <code>boolean</code>.'
+      },
+      {
+        id: 't1_4',
+        section: 'task1',
+        type: 'bug',
+        badge: 'Sieht das richtig aus?',
+        title: 'Switch/Case für Tarifauswahl',
+        prompt: 'In einem Formular wählt der Nutzer einen Tarif (1, 2 oder 3). Entdeckst du den Fehler?',
+        code: `switch (tarif) {\n    case 1:\n        preis = 5.0;\n    case 2:\n        preis = 10.0;\n        break;\n    default:\n        preis = 0.0;\n}`,
+        options: [
+          'Ja, alles sieht richtig aus.',
+          'Nein: Nach case 1 fehlt ein break; (Fall-Through-Fehler).',
+          'Nein: default darf nicht am Ende stehen.'
+        ],
+        correct: 1,
+        explanation: 'Ohne <code>break;</code> nach <code>case 1</code> läuft das Programm einfach weiter in <code>case 2</code> und überschreibt <code>preis</code> mit <code>10.0</code>. Dieses Verhalten nennt man Fall-Through.'
+      },
+      {
+        id: 't1_5',
+        section: 'task1',
+        type: 'mc',
+        badge: 'Was ist richtig?',
+        title: 'Eingabevalidierung mit if/else',
+        prompt: 'Wann ist ein Formularfeld <code>eingabe</code> (nach <code>trim()</code>) wirklich leer?',
+        options: [
+          'if (eingabe.isEmpty())',
+          'if (eingabe.length > 0)',
+          'if (eingabe == 0)',
+          'if (eingabe != null)'
+        ],
+        correct: 0,
+        explanation: '<code>eingabe.isEmpty()</code> prüft, ob die Länge des Strings 0 ist. Vorher sollte man <code>trim()</code> aufrufen, damit auch reine Leerzeichen erkannt werden.'
+      },
+      {
+        id: 't1_6',
+        section: 'task1',
+        type: 'code',
+        badge: 'Wie programmiert man das?',
+        title: 'Formular-Validierung für Anzahl & Preis',
+        prompt: 'Schreibe einen kurzen Java-Codeblock, der den Text aus <code>txtAnzahl</code> sicher in ein <code>int</code> umwandelt, prüft ob die Zahl <code>&gt; 0</code> ist und bei falscher Eingabe (z. B. Buchstaben) eine Fehlermeldung ausgibt.',
+        placeholder: 'try {\n  int anzahl = ...\n} catch (NumberFormatException e) {\n  ...\n}',
+        solution: `try {\n    int anzahl = Integer.parseInt(txtAnzahl.getText().trim());\n    if (anzahl <= 0) {\n        lblFehler.setText("Bitte eine Zahl größer als 0 eingeben!");\n    } else {\n        lblFehler.setText("Eingabe gültig: " + anzahl);\n    }\n} catch (NumberFormatException e) {\n    lblFehler.setText("Bitte nur gültige Ganzzahlen eingeben!");\n}`,
+        explanation: 'Mit <code>try / catch (NumberFormatException e)</code> fängst du ab, wenn der Benutzer Buchstaben oder ein leeres Feld eingibt. Danach prüft <code>if (anzahl &lt;= 0)</code> die inhaltliche Logik.'
+      },
+
+      // ----------------- AUFGABE 2 & 3: FUNKTIONEN & LOGIK (7) -----------------
+      {
+        id: 't2_1',
+        section: 'task23',
+        type: 'mc',
+        badge: 'Was ist richtig?',
+        title: 'Geldautomat: Auszahlungsprüfung',
+        prompt: 'Welche Bedingung muss in einer Methode <code>kannAuszahlen(double kontostand, double betrag)</code> geprüft werden, damit eine Auszahlung am Geldautomaten erlaubt ist?',
+        options: [
+          'betrag > 0 && betrag <= kontostand',
+          'betrag >= kontostand || betrag < 0',
+          'kontostand > 0 && betrag == 0',
+          'betrag < kontostand || betrag > 0'
+        ],
+        correct: 0,
+        explanation: 'Der gewünschte Betrag muss <strong>positiv</strong> sein (<code>betrag &gt; 0</code>) <strong>und</strong> (<code>&amp;&amp;</code>) darf den Kontostand nicht übersteigen (<code>betrag &lt;= kontostand</code>).'
+      },
+      {
+        id: 't2_2',
+        section: 'task23',
+        type: 'mc',
+        badge: 'Was ist richtig?',
+        title: 'Geldautomat: Stückelung mit Modulo',
+        prompt: 'Ein Geldautomat soll 130 € in 50-€-Scheinen ausgeben und wissen, wie viel Restgeld danach noch übrig ist. Welche Berechnung liefert die Anzahl der 50-€-Scheine und den Rest?',
+        options: [
+          'scheine = betrag % 50; rest = betrag / 50;',
+          'scheine = betrag / 50; rest = betrag % 50;',
+          'scheine = betrag - 50; rest = betrag * 50;',
+          'scheine = 50 / betrag; rest = 50 % betrag;'
+        ],
+        correct: 1,
+        explanation: 'Bei Ganzzahlen liefert <code>130 / 50</code> das Ergebnis <code>2</code> (Scheine). Der Modulo-Operator <code>130 % 50</code> liefert den Rest <code>30</code> €.'
+      },
+      {
+        id: 't2_3',
+        section: 'task23',
+        type: 'bug',
+        badge: 'Sieht das richtig aus?',
+        title: 'Gebührenrechner / Währungsumrechnung',
+        prompt: 'Diese Methode soll Euro in Dollar umrechnen und den neuen Betrag zurückgeben. Warum meckert der Compiler?',
+        code: `public void berechneDollar(double euro, double kurs) {\n    double dollar = euro * kurs;\n    return dollar;\n}`,
+        options: [
+          'Ja, alles korrekt.',
+          'Nein: Der Rückgabetyp muss double statt void sein.',
+          'Nein: Parameter dürfen nicht double sein.'
+        ],
+        correct: 1,
+        explanation: 'Wenn eine Methode mit <code>return dollar;</code> einen Wert zurückgibt, darf im Methodenkopf nicht <code>void</code> (nichts) stehen, sondern der passende Datentyp: <code>double</code>.'
+      },
+      {
+        id: 't2_4',
+        section: 'task23',
+        type: 'mc',
+        badge: 'Was ist richtig?',
+        title: 'Parkhaus-Tarif mit Tageshöchstsatz',
+        prompt: 'Eine Stunde Parken kostet <code>2.50 €</code>, der Tageshöchstsatz beträgt maximal <code>15.00 €</code>. Welche Zeile begrenzt die Gebühr korrekt auf maximal 15,00 €?',
+        options: [
+          'if (gebuehr > 15.0) { gebuehr = 15.0; }',
+          'if (gebuehr < 15.0) { gebuehr = 15.0; }',
+          'gebuehr = gebuehr + 15.0;',
+          'while (gebuehr > 15.0) { gebuehr++; }'
+        ],
+        correct: 0,
+        explanation: 'Wenn die berechnete Gebühr über dem Tageshöchstsatz liegt, wird sie einfach auf <code>15.0</code> gedeckelt (alternativ: <code>Math.min(gebuehr, 15.0)</code>).'
+      },
+      {
+        id: 't2_5',
+        section: 'task23',
+        type: 'bug',
+        badge: 'Sieht das richtig aus?',
+        title: 'Schleife über ein Array mit Tagesumsätzen',
+        prompt: 'Die folgende <code>for</code>-Schleife soll alle Werte im Array <code>umsaetze</code> summieren. Was passiert zur Laufzeit?',
+        code: `double[] umsaetze = {120.0, 85.5, 200.0};\ndouble summe = 0;\nfor (int i = 0; i <= umsaetze.length; i++) {\n    summe += umsaetze[i];\n}`,
+        options: [
+          'Es funktioniert einwandfrei und ergibt 405.5.',
+          'ArrayIndexOutOfBoundsException, weil <= statt < genutzt wird.',
+          'Endlosschleife, weil i++ fehlt.'
+        ],
+        correct: 1,
+        explanation: 'Bei einem Array der Länge 3 sind die gültigen Indizes <code>0, 1, 2</code>. Durch <code>i &lt;= umsaetze.length</code> versucht das Programm auf Index <code>3</code> zuzugreifen und stürzt ab.'
+      },
+      {
+        id: 't2_6',
+        section: 'task23',
+        type: 'code',
+        badge: 'Wie programmiert man das?',
+        title: 'Methode: Parkgebühr mit Rabatt berechnen',
+        prompt: 'Schreibe eine Methode <code>berechneGebuehr(int stunden, boolean istMitglied)</code>. Pro Stunde kostet es <code>2.00 €</code>. Mitglieder erhalten <code>20%</code> Rabatt. Der maximale Preis (Tageshöchstsatz) liegt bei <code>12.00 €</code>.',
+        placeholder: 'public static double berechneGebuehr(int stunden, boolean istMitglied) {\n    ...\n}',
+        solution: `public static double berechneGebuehr(int stunden, boolean istMitglied) {\n    if (stunden <= 0) {\n        return 0.0;\n    }\n    double preis = stunden * 2.0;\n    if (preis > 12.0) {\n        preis = 12.0; // Tageshöchstsatz\n    }\n    if (istMitglied) {\n        preis = preis * 0.8; // 20% Rabatt\n    }\n    return preis;\n}`,
+        explanation: 'Zuerst fängt man ungültige Stunden (<code>&lt;= 0</code>) ab. Danach berechnet man den Grundpreis, begrenzt ihn auf den Tageshöchstsatz und zieht ggf. den Mitgliederrabatt ab.'
+      },
+      {
+        id: 't2_7',
+        section: 'task23',
+        type: 'code',
+        badge: 'Wie programmiert man das?',
+        title: 'Menüsteuerung mit do-while-Schleife (Geldautomat)',
+        prompt: 'Skizziere eine <code>do-while</code>-Menüsteuerung für einen Geldautomaten mit den Optionen 1 (Kontostand), 2 (Auszahlen) und 0 (Beenden).',
+        placeholder: 'int auswahl;\ndo {\n    ...\n} while (auswahl != 0);',
+        solution: `int auswahl;\ndo {\n    System.out.println("1: Kontostand | 2: Auszahlen | 0: Beenden");\n    auswahl = scanner.nextInt();\n\n    switch (auswahl) {\n        case 1:\n            System.out.println("Kontostand: " + kontostand + " EUR");\n            break;\n        case 2:\n            // Auszahlung aufrufen\n            break;\n        case 0:\n            System.out.println("Auf Wiedersehen!");\n            break;\n        default:\n            System.out.println("Ungültige Auswahl!");\n    }\n} while (auswahl != 0);`,
+        explanation: 'Eine <code>do-while</code>-Schleife ist ideal für Konsolen-Menüs, weil das Menü garantiert mindestens einmal angezeigt wird und sich so lange wiederholt, bis der Nutzer <code>0</code> wählt.'
+      },
+
+      // ----------------- AUFGABE 4: OOP (8) -----------------
+      {
+        id: 't4_1',
+        section: 'task4',
+        type: 'mc',
+        badge: 'Was ist richtig?',
+        title: 'Kapselung (Encapsulation) in der Klasse Auto',
+        prompt: 'Wie sollten Attribute wie <code>kennzeichen</code> und <code>baujahr</code> in einer sauber programmierten OOP-Klasse deklariert werden?',
+        options: [
+          'public, damit man von überall direkt zugreifen kann.',
+          'private, und der Zugriff erfolgt über public Getter und Setter.',
+          'static, damit jedes Auto dasselbe Kennzeichen hat.',
+          'void, damit kein falscher Wert gespeichert wird.'
+        ],
+        correct: 1,
+        explanation: 'Das Grundprinzip der <strong>Kapselung</strong> lautet: Attribute sind <code>private</code> (geschützt vor ungültigen direkten Zugriffen) und werden kontrolliert über <code>public</code> Getter-/Setter-Methoden gelesen bzw. verändert.'
+      },
+      {
+        id: 't4_2',
+        section: 'task4',
+        type: 'bug',
+        badge: 'Sieht das richtig aus?',
+        title: 'Konstruktor ohne this-Schlüsselwort',
+        prompt: 'Schau dir den Konstruktor der Klasse <code>Fahrzeug</code> an. Welches Problem entsteht beim Aufruf <code>new Fahrzeug("VW Golf", 2022)</code>?',
+        code: `public class Fahrzeug {\n    private String modell;\n    private int baujahr;\n\n    public Fahrzeug(String modell, int baujahr) {\n        modell = modell;\n        baujahr = baujahr;\n    }\n}`,
+        options: [
+          'Kein Problem, die Werte werden korrekt gespeichert.',
+          'Die Parameter überschatten die Attribute; es fehlt this.modell = modell;.',
+          'Ein Konstruktor muss void als Rückgabetyp haben.'
+        ],
+        correct: 1,
+        explanation: 'Wenn Parameter und Attribut denselben Namen tragen, weist <code>modell = modell;</code> nur dem Parameter sich selbst zu. Mit <code>this.modell = modell;</code> referenziert man eindeutig das Attribut des aktuellen Objekts.'
+      },
+      {
+        id: 't4_3',
+        section: 'task4',
+        type: 'mc',
+        badge: 'Was ist richtig?',
+        title: 'Objekt erzeugen (Instanziierung)',
+        prompt: 'Die Klasse <code>Auto</code> besitzt den Konstruktor <code>public Auto(String marke, double preis)</code>. Wie erzeugst du ein neues Objekt davon?',
+        options: [
+          'Auto a1 = Auto("BMW", 32000.0);',
+          'Auto a1 = new Auto("BMW", 32000.0);',
+          'new Auto a1 = ("BMW", 32000.0);',
+          'Class Auto a1 = new Auto();'
+        ],
+        correct: 1,
+        explanation: 'Objekte werden in Java immer mit dem Schlüsselwort <code>new</code> erzeugt: <code>Klassenname variablenname = new Klassenname(...);</code>.'
+      },
+      {
+        id: 't4_4',
+        section: 'task4',
+        type: 'mc',
+        badge: 'Was ist richtig?',
+        title: 'Parkhaus: Freie Plätze berechnen',
+        prompt: 'Die Klasse <code>Parkhaus</code> hat <code>private int maxPlaetze;</code> und <code>private ArrayList&lt;Auto&gt; geparkteAutos;</code>. Wie berechnet <code>freiePlaetzeBerechnen()</code> die Anzahl freier Plätze?',
+        options: [
+          'return maxPlaetze + geparkteAutos.size();',
+          'return maxPlaetze - geparkteAutos.size();',
+          'return geparkteAutos.length;',
+          'return maxPlaetze * geparkteAutos.size();'
+        ],
+        correct: 1,
+        explanation: 'Bei einer <code>ArrayList</code> erhält man die aktuelle Anzahl der gespeicherten Objekte mit <code>.size()</code>. Freie Plätze sind also <code>maxPlaetze - geparkteAutos.size()</code>.'
+      },
+      {
+        id: 't4_5',
+        section: 'task4',
+        type: 'bug',
+        badge: 'Sieht das richtig aus?',
+        title: 'Getter-Methode in der Klasse Fahrzeug',
+        prompt: 'Ein Mitschüler hat folgenden Getter für den Preis geschrieben. Was ist falsch?',
+        code: `public void getPreis() {\n    return this.preis;\n}`,
+        options: [
+          'Alles richtig.',
+          'Der Rückgabetyp muss double sein, nicht void.',
+          'Getter dürfen nicht public sein.'
+        ],
+        correct: 1,
+        explanation: 'Ein Getter <em>liefert</em> einen Wert zurück. Deshalb muss der Rückgabetyp exakt dem Typ des Attributs entsprechen (z. B. <code>public double getPreis()</code>).'
+      },
+      {
+        id: 't4_6',
+        section: 'task4',
+        type: 'mc',
+        badge: 'Was ist richtig?',
+        title: 'Vererbung (extends)',
+        prompt: 'Ein <code>ElektroAuto</code> soll alle Attribute und Methoden von <code>Fahrzeug</code> erben und zusätzlich <code>akkuKapazitaet</code> speichern. Wie lautet die Klassendeklaration?',
+        options: [
+          'public class ElektroAuto implements Fahrzeug',
+          'public class ElektroAuto extends Fahrzeug',
+          'public class Fahrzeug extends ElektroAuto',
+          'public class ElektroAuto inherits Fahrzeug'
+        ],
+        correct: 1,
+        explanation: 'In Java wird Vererbung zwischen Klassen mit dem Schlüsselwort <code>extends</code> ausgedrückt. Im Konstruktor der Unterklasse ruft man als Erstes <code>super(...)</code> auf.'
+      },
+      {
+        id: 't4_7',
+        section: 'task4',
+        type: 'code',
+        badge: 'Wie programmiert man das?',
+        title: 'Setter mit Validierung (Autohaus)',
+        prompt: 'Schreibe einen Setter <code>setPreis(double preis)</code> für die Klasse <code>Fahrzeug</code>, der negative Preise verhindert.',
+        placeholder: 'public void setPreis(double preis) {\n    ...\n}',
+        solution: `public void setPreis(double preis) {\n    if (preis >= 0) {\n        this.preis = preis;\n    } else {\n        System.out.println("Fehler: Preis darf nicht negativ sein!");\n    }\n}`,
+        explanation: 'Genau das ist der große Vorteil von Settern: Du kannst vor dem Setzen eines Attributs prüfen, ob der neue Wert fachlich sinnvoll ist.'
+      },
+      {
+        id: 't4_8',
+        section: 'task4',
+        type: 'code',
+        badge: 'Wie programmiert man das?',
+        title: 'Gesamtwert aller Autos im Autohaus berechnen',
+        prompt: 'Die Klasse <code>Autohaus</code> speichert alle Autos in <code>private ArrayList&lt;Fahrzeug&gt; bestand;</code>. Schreibe die Methode <code>gesamtWertBerechnen()</code>.',
+        placeholder: 'public double gesamtWertBerechnen() {\n    double summe = 0;\n    ...\n}',
+        solution: `public double gesamtWertBerechnen() {\n    double summe = 0.0;\n    for (Fahrzeug f : bestand) {\n        summe += f.getPreis();\n    }\n    return summe;\n}`,
+        explanation: 'Die erweiterte <code>for</code>-each-Schleife läuft über jedes <code>Fahrzeug</code> in der Liste <code>bestand</code> und addiert über den Getter <code>f.getPreis()</code> den Preis zur Summe.'
+      }
+    ];
+
+    // =========================================================================
+    // 3. STATE MANAGEMENT (localStorage)
+    // =========================================================================
+    const STORAGE_KEY = 'soop_lernportal_state_v1';
+    let state = {
+      currentTab: 'overview',
+      theme: 'dark',
+      answers: {},      // { questionId: { selectedIndex, correct, done } }
+      drafts: {},       // { questionId: "user code draft" }
+      parkhaus: {
+        maxPlaetze: 6,
+        stundensatz: 2.5,
+        tagesHoechstsatz: 15.0,
+        autos: [
+          { kennzeichen: 'ME-AB 123', stunden: 2 },
+          { kennzeichen: 'D-SO 2027', stunden: 5 }
+        ]
+      }
+    };
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state = { ...state, ...parsed };
+          if (!state.answers) state.answers = {};
+          if (!state.drafts) state.drafts = {};
+          if (!state.parkhaus) {
+            state.parkhaus = { maxPlaetze: 6, stundensatz: 2.5, tagesHoechstsatz: 15.0, autos: [] };
+          }
+        }
+      } catch (e) {
+        console.warn('localStorage konnte nicht geladen werden:', e);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('localStorage konnte nicht gespeichert werden:', e);
+      }
+    }
+
+    // =========================================================================
+    // 4. HILFSFUNKTIONEN (Theme, Toast, Countdown, Code Highlight)
+    // =========================================================================
+    function applyTheme() {
+      const root = document.documentElement;
+      const icons = document.querySelectorAll('.theme-icon');
+      if (state.theme === 'dark') {
+        root.classList.add('dark');
+        icons.forEach(i => i.textContent = '☀️');
+      } else {
+        root.classList.remove('dark');
+        icons.forEach(i => i.textContent = '🌙');
+      }
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      applyTheme();
+      saveState();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    function updateCountdown() {
+      const target = new Date('2027-02-03T08:00:00+01:00').getTime();
+      const now = Date.now();
+      const diff = target - now;
+      const el = document.getElementById('countdown');
+      if (!el) return;
+
+      if (diff <= 0) {
+        el.textContent = 'Prüfungstag! Viel Erfolg!';
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      el.textContent = `${days}T ${hours}h ${mins}m`;
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
+
+    function highlightCode(raw) {
+      let html = escapeHtml(raw);
+      html = html.replace(/(\/\/[^\n]*)/g, '<span class="code-com">$1</span>');
+      html = html.replace(/(".*?")/g, '<span class="code-str">$1</span>');
+      html = html.replace(/\b(public|private|protected|class|extends|implements|new|return|if|else|switch|case|default|break|for|while|do|try|catch|this|super|static|final|void|boolean|int|double|true|false|null)\b/g, '<span class="code-kw">$1</span>');
+      html = html.replace(/\b(String|ArrayList|Auto|Fahrzeug|Parkhaus|Autohaus|Integer|Double|Math|System|NumberFormatException)\b/g, '<span class="code-type">$1</span>');
+      return html;
+    }
+
+    function copyCode(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      const text = el.innerText;
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Code in die Zwischenablage kopiert!');
+      } catch (e) {
+        showToast('Kopieren fehlgeschlagen.');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 5. STATISTIKEN & RESET
+    // =========================================================================
+    function updateStats() {
+      const total = QUESTIONS.length;
+      const answeredIds = Object.keys(state.answers);
+      const done = answeredIds.filter(id => state.answers[id]?.done).length;
+      const quizAnswered = answeredIds.filter(id => typeof state.answers[id]?.correct === 'boolean');
+      const quizCorrect = quizAnswered.filter(id => state.answers[id].correct === true).length;
+      const accuracy = quizAnswered.length > 0 ? Math.round((quizCorrect / quizAnswered.length) * 100) : 0;
+      const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+
+      document.getElementById('stat-done').textContent = done;
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+    }
+
+    function openResetModal() {
+      document.getElementById('reset-modal').classList.remove('hidden');
+    }
+    function closeResetModal() {
+      document.getElementById('reset-modal').classList.add('hidden');
+    }
+    function confirmReset() {
+      state.answers = {};
+      state.drafts = {};
+      saveState();
+      closeResetModal();
+      render();
+      showToast('Fortschritt wurde zurückgesetzt.');
+    }
+
+    // =========================================================================
+    // 6. NAVIGATION RENDERN
+    // =========================================================================
+    function switchTab(tabId) {
+      state.currentTab = tabId;
+      saveState();
+      render();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderNav() {
+      const desktopNav = document.getElementById('desktop-nav');
+      const mobileNav = document.getElementById('mobile-nav');
+
+      desktopNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.currentTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-left text-sm font-medium transition ${
+            active
+              ? 'bg-indigo-600 text-white shadow-sm'
+              : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+          }">
+            <span>${item.icon}</span>
+            <span class="truncate">${item.label}</span>
+          </button>
+        `;
+      }).join('');
+
+      mobileNav.innerHTML = NAV_ITEMS.map(item => {
+        const active = state.currentTab === item.id;
+        return `
+          <button onclick="switchTab('${item.id}')" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium whitespace-nowrap transition ${
+            active
+              ? 'bg-indigo-600 text-white'
+              : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+          }">
+            <span>${item.icon}</span>
+            <span>${item.shortLabel}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. ANSICHTEN RENDERN
+    // =========================================================================
+    function getSectionProgress(sectionId) {
+      const list = QUESTIONS.filter(q => q.section === sectionId);
+      const done = list.filter(q => state.answers[q.id]?.done).length;
+      return { done, total: list.length };
+    }
+
+    function renderOverview() {
+      const p1 = getSectionProgress('task1');
+      const p23 = getSectionProgress('task23');
+      const p4 = getSectionProgress('task4');
+
+      return `
+        <div class="tab-fade space-y-6">
+          <div class="bg-gradient-to-br from-indigo-600 via-indigo-700 to-cyan-700 rounded-2xl p-6 sm:p-8 text-white shadow-lg">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-medium mb-4">
+              <span>🎯</span> Prüfungsvorbereitung · 03.02.2027
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold tracking-tight mb-2">
+              Willkommen im SOOP Lernportal
+            </h2>
+            <p class="text-indigo-100 text-sm sm:text-base max-w-2xl leading-relaxed mb-6">
+              Hier trainierst du gezielt alle vier typischen Klausurteile: von einfachen Formularen und Datentypen über Funktionen (Geldautomat, Gebührenrechner, Parkhaus) bis zur objektorientierten Programmierung (Parkhaus & Autohaus).
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <button onclick="switchTab('task1')" class="px-4 py-2.5 rounded-xl bg-white text-indigo-700 font-semibold text-sm hover:bg-indigo-50 transition shadow-sm">
+                Jetzt mit Aufgabe 1 starten →
+              </button>
+              <button onclick="switchTab('examples')" class="px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white font-semibold text-sm transition">
+                Parkhaus-Simulator öffnen
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Karte Aufgabe 1 -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 text-xs font-semibold">Einfach</span>
+                  <span class="text-xs font-mono text-slate-500">${p1.done}/${p1.total} erledigt</span>
+                </div>
+                <h3 class="text-lg font-bold mb-1">Aufgabe 1: Formulare & Grundlagen</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">
+                  Formularfelder auslesen, Datentypen (int, double, String, boolean), Typkonvertierung, if/else, switch/case und Eingabevalidierung.
+                </p>
+              </div>
+              <button onclick="switchTab('task1')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-600 hover:text-white dark:bg-slate-800 dark:hover:bg-indigo-600 text-sm font-semibold transition">
+                Aufgabe 1 üben (${p1.total} Aufgaben)
+              </button>
+            </div>
+
+            <!-- Karte Aufgabe 2 & 3 -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-2.5 py-1 rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300 text-xs font-semibold">Mittel</span>
+                  <span class="text-xs font-mono text-slate-500">${p23.done}/${p23.total} erledigt</span>
+                </div>
+                <h3 class="text-lg font-bold mb-1">Aufgabe 2 & 3: Funktionen & Logik</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">
+                  Methoden mit Parametern & Rückgabewerten, Schleifen, Arrays und Menüsteuerungen für Geldautomat, Gebührenrechner & Parkhaus.
+                </p>
+              </div>
+              <button onclick="switchTab('task23')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-600 hover:text-white dark:bg-slate-800 dark:hover:bg-indigo-600 text-sm font-semibold transition">
+                Aufgabe 2 & 3 üben (${p23.total} Aufgaben)
+              </button>
+            </div>
+
+            <!-- Karte Aufgabe 4 -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-2.5 py-1 rounded-lg bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300 text-xs font-semibold">Schwer · Klausur-Fokus</span>
+                  <span class="text-xs font-mono text-slate-500">${p4.done}/${p4.total} erledigt</span>
+                </div>
+                <h3 class="text-lg font-bold mb-1">Aufgabe 4: OOP (Objektorientierung)</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">
+                  Klassen, Objekte, Konstruktoren, this, private/public, Getter & Setter, ArrayList&lt;Auto&gt; und Vererbung mit Autohaus & Parkhaus.
+                </p>
+              </div>
+              <button onclick="switchTab('task4')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-600 hover:text-white dark:bg-slate-800 dark:hover:bg-indigo-600 text-sm font-semibold transition">
+                OOP üben (${p4.total} Aufgaben)
+              </button>
+            </div>
+
+            <!-- Karte Musterbeispiele -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-3">
+                  <span class="px-2.5 py-1 rounded-lg bg-cyan-100 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300 text-xs font-semibold">Referenz & Praxis</span>
+                  <span class="text-xs font-mono text-slate-500">Live-Simulator</span>
+                </div>
+                <h3 class="text-lg font-bold mb-1">Musterbeispiele & Spickzettel</h3>
+                <p class="text-sm text-slate-600 dark:text-slate-400 mb-4">
+                  Vollständige, kommentierte Java-OOP-Lösungen für Parkhaus, Autohaus & Geldautomat inklusive interaktivem Parkhaus-Simulator.
+                </p>
+              </div>
+              <button onclick="switchTab('examples')" class="w-full py-2.5 rounded-xl bg-slate-100 hover:bg-indigo-600 hover:text-white dark:bg-slate-800 dark:hover:bg-indigo-600 text-sm font-semibold transition">
+                Beispiele & Spickzettel ansehen
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderQuestionCard(q, index) {
+      const ans = state.answers[q.id];
+      const isDone = ans?.done;
+      const badgeColors = {
+        mc: 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300',
+        bug: 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300',
+        code: 'bg-purple-100 text-purple-700 dark:bg-purple-950 dark:text-purple-300'
+      };
+
+      let bodyHtml = '';
+
+      if (q.type === 'mc' || q.type === 'bug') {
+        bodyHtml = `
+          <div class="space-y-2.5 mt-4">
+            ${q.options.map((opt, i) => {
+              let btnClass = 'bg-slate-50 dark:bg-slate-800/70 border-slate-200 dark:border-slate-700 hover:border-indigo-400 text-slate-800 dark:text-slate-200';
+              if (ans && typeof ans.selectedIndex === 'number') {
+                if (i === q.correct) {
+                  btnClass = 'bg-emerald-50 dark:bg-emerald-950/60 border-emerald-500 text-emerald-900 dark:text-emerald-200';
+                } else if (i === ans.selectedIndex && !ans.correct) {
+                  btnClass = 'bg-rose-50 dark:bg-rose-950/60 border-rose-500 text-rose-900 dark:text-rose-200';
+                } else {
+                  btnClass = 'bg-slate-50 dark:bg-slate-900 border-slate-200 dark:border-slate-800 text-slate-500 dark:text-slate-500 opacity-75';
+                }
+              }
+              return `
+                <button onclick="answerQuestion('${q.id}', ${i})" class="w-full text-left px-4 py-3 rounded-xl border text-sm font-medium transition ${btnClass}">
+                  <span class="font-mono text-xs mr-2 opacity-70">${String.fromCharCode(65 + i)})</span>${escapeHtml(opt)}
+                </button>
+              `;
+            }).join('')}
+          </div>
+          ${ans ? `
+            <div class="mt-4 p-4 rounded-xl text-sm border ${
+              ans.correct
+                ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100'
+                : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-100'
+            }">
+              <div class="font-bold mb-1">${ans.correct ? '✅ Richtig!' : '❌ Leider nicht richtig.'}</div>
+              <p class="leading-relaxed opacity-90">${q.explanation}</p>
+            </div>
+          ` : ''}
+        `;
+      } else {
+        const draft = state.drafts[q.id] || '';
+        const showSol = Boolean(ans?.showSolution);
+        bodyHtml = `
+          <div class="mt-4 space-y-3">
+            <textarea
+              oninput="saveDraft('${q.id}', this.value)"
+              rows="5"
+              placeholder="${escapeHtml(q.placeholder || 'Schreibe hier deinen Lösungsentwurf...')}"
+              class="w-full rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 p-3 font-mono text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            >${escapeHtml(draft)}</textarea>
+
+            <div class="flex flex-wrap gap-2">
+              <button onclick="toggleSolution('${q.id}')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition">
+                ${showSol ? 'Musterlösung ausblenden' : 'Musterlösung anzeigen / vergleichen'}
+              </button>
+              <button onclick="markCodeDone('${q.id}')" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition ${
+                isDone
+                  ? 'bg-emerald-600 text-white'
+                  : 'bg-slate-200 dark:bg-slate-800 text-slate-800 dark:text-slate-200 hover:bg-emerald-100 dark:hover:bg-emerald-950'
+              }">
+                ${isDone ? '✓ Als erledigt markiert' : 'Als erledigt markieren'}
+              </button>
+            </div>
+
+            ${showSol ? `
+              <div class="mt-3 space-y-2">
+                <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Musterlösung:</div>
+                <pre class="code-block p-4"><code>${highlightCode(q.solution)}</code></pre>
+                <div class="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-sm text-slate-800 dark:text-slate-200">
+                  <strong>Erklärung:</strong> ${q.explanation}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+
+      return `
+        <article class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-mono font-bold text-slate-400">#${index + 1}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold ${badgeColors[q.type]}">
+                ${q.badge}
+              </span>
+            </div>
+            ${isDone ? '<span class="text-xs font-semibold text-emerald-600 dark:text-emerald-400">✓ Erledigt</span>' : ''}
+          </div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white mb-1.5">${q.title}</h3>
+          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${q.prompt}</p>
+          ${q.code ? `<pre class="code-block p-4 mt-3"><code>${highlightCode(q.code)}</code></pre>` : ''}
+          ${bodyHtml}
+        </article>
+      `;
+    }
+
+    function renderSection(sectionId, title, subtitle) {
+      const list = QUESTIONS.filter(q => q.section === sectionId);
+      const p = getSectionProgress(sectionId);
+      return `
+        <div class="tab-fade space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 pb-2 border-b border-slate-200 dark:border-slate-800">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-bold tracking-tight">${title}</h2>
+              <p class="text-sm text-slate-600 dark:text-slate-400">${subtitle}</p>
+            </div>
+            <div class="text-xs font-mono px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 self-start sm:self-auto">
+              ${p.done} / ${p.total} erledigt
+            </div>
+          </div>
+          <div class="space-y-5">
+            ${list.map((q, idx) => renderQuestionCard(q, idx)).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function calculateParkFee(stunden) {
+      const raw = stunden * state.parkhaus.stundensatz;
+      return Math.min(raw, state.parkhaus.tagesHoechstsatz);
+    }
+
+    function parkhausEinparken() {
+      const kzInput = document.getElementById('sim-kz');
+      const stInput = document.getElementById('sim-stunden');
+      const kz = (kzInput.value || '').trim().toUpperCase();
+      const st = parseInt(stInput.value, 10);
+
+      if (!kz) {
+        showToast('Bitte ein Kennzeichen eingeben.');
+        return;
+      }
+      if (isNaN(st) || st < 1) {
+        showToast('Parkdauer muss mindestens 1 Stunde sein.');
+        return;
+      }
+      if (state.parkhaus.autos.length >= state.parkhaus.maxPlaetze) {
+        showToast('Parkhaus ist leider voll!');
+        return;
+      }
+      if (state.parkhaus.autos.some(a => a.kennzeichen === kz)) {
+        showToast('Dieses Kennzeichen parkt bereits im Parkhaus.');
+        return;
+      }
+
+      state.parkhaus.autos.push({ kennzeichen: kz, stunden: st });
+      saveState();
+      render();
+      showToast(`Auto ${kz} wurde eingeparkt.`);
+    }
+
+    function parkhausAusparken(kz) {
+      const auto = state.parkhaus.autos.find(a => a.kennzeichen === kz);
+      if (!auto) return;
+      const gebuehr = calculateParkFee(auto.stunden).toFixed(2).replace('.', ',');
+      state.parkhaus.autos = state.parkhaus.autos.filter(a => a.kennzeichen !== kz);
+      saveState();
+      render();
+      showToast(`${kz} ausgeparkt · Gebühr: ${gebuehr} €`);
+    }
+
+    function renderExamples() {
+      const freie = state.parkhaus.maxPlaetze - state.parkhaus.autos.length;
+      const einnahmen = state.parkhaus.autos.reduce((sum, a) => sum + calculateParkFee(a.stunden), 0);
+
+      const codeParkhaus = `// Klasse Auto (Datenmodell mit Kapselung)
+public class Auto {
+    private String kennzeichen;
+    private int parkStunden;
+
+    public Auto(String kennzeichen, int parkStunden) {
+        this.kennzeichen = kennzeichen;
+        this.parkStunden = parkStunden;
+    }
+
+    public String getKennzeichen() { return kennzeichen; }
+    public int getParkStunden() { return parkStunden; }
+}
+
+// Klasse Parkhaus (verwaltet mehrere Auto-Objekte)
+import java.util.ArrayList;
+
+public class Parkhaus {
+    private int maxPlaetze;
+    private double stundensatz = 2.50;
+    private double tagesHoechstsatz = 15.00;
+    private ArrayList<Auto> plaetze = new ArrayList<>();
+
+    public Parkhaus(int maxPlaetze) {
+        this.maxPlaetze = maxPlaetze;
+    }
+
+    public int freiePlaetzeBerechnen() {
+        return maxPlaetze - plaetze.size();
+    }
+
+    public boolean einparken(Auto auto) {
+        if (freiePlaetzeBerechnen() > 0) {
+            plaetze.add(auto);
+            return true;
+        }
+        return false;
+    }
+
+    public double gebuehrBerechnen(int stunden) {
+        double preis = stunden * stundensatz;
+        return Math.min(preis, tagesHoechstsatz);
+    }
+
+    public boolean ausparken(String kennzeichen) {
+        for (int i = 0; i < plaetze.size(); i++) {
+            if (plaetze.get(i).getKennzeichen().equals(kennzeichen)) {
+                double kosten = gebuehrBerechnen(plaetze.get(i).getParkStunden());
+                plaetze.remove(i);
+                System.out.println("Gebühr: " + kosten + " EUR");
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void zeigeStatus() {
+        System.out.println("Belegt: " + plaetze.size() + " | Frei: " + freiePlaetzeBerechnen());
+    }
+}`;
+
+      const codeAutohaus = `public class Fahrzeug {
+    private String marke;
+    private String modell;
+    private double preis;
+
+    public Fahrzeug(String marke, String modell, double preis) {
+        this.marke = marke;
+        this.modell = modell;
+        this.preis = preis;
+    }
+
+    public String getMarke() { return marke; }
+    public double getPreis() { return preis; }
+}
+
+import java.util.ArrayList;
+
+public class Autohaus {
+    private ArrayList<Fahrzeug> bestand = new ArrayList<>();
+
+    public void fahrzeugHinzufuegen(Fahrzeug f) {
+        bestand.add(f);
+    }
+
+    public double gesamtWertBerechnen() {
+        double summe = 0.0;
+        for (Fahrzeug f : bestand) {
+            summe += f.getPreis();
+        }
+        return summe;
+    }
+
+    public ArrayList<Fahrzeug> sucheNachMarke(String marke) {
+        ArrayList<Fahrzeug> treffer = new ArrayList<>();
+        for (Fahrzeug f : bestand) {
+            if (f.getMarke().equalsIgnoreCase(marke)) {
+                treffer.add(f);
+            }
+        }
+        return treffer;
+    }
+}`;
+
+      const codeATM = `public class Geldautomat {
+    public static double auszahlen(double kontostand, double betrag) {
+        if (betrag <= 0) {
+            System.out.println("Betrag muss größer als 0 sein.");
+            return kontostand;
+        }
+        if (betrag > kontostand) {
+            System.out.println("Nicht genügend Guthaben!");
+            return kontostand;
+        }
+        return kontostand - betrag;
+    }
+
+    public static double euroZuDollar(double euro, double kurs) {
+        if (euro < 0 || kurs <= 0) return 0.0;
+        return euro * kurs;
+    }
+}`;
+
+      return `
+        <div class="tab-fade space-y-6">
+          <div class="pb-2 border-b border-slate-200 dark:border-slate-800">
+            <h2 class="text-xl sm:text-2xl font-bold tracking-tight">Musterbeispiele & Spickzettel</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-400">Sauber kommentierte OOP-Klassiker und ein interaktiver Parkhaus-Simulator.</p>
+          </div>
+
+          <!-- Beispiel 1: Parkhaus + Live Simulator -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold">1. OOP Parkhaus (Java)</h3>
+                <button onclick="copyCode('ex-parkhaus')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium transition">
+                  Kopieren
+                </button>
+              </div>
+              <pre class="code-block p-4 max-h-[440px]" id="ex-parkhaus"><code>${highlightCode(codeParkhaus)}</code></pre>
+            </div>
+
+            <!-- Interaktiver Parkhaus Simulator -->
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold">🚗 Live Parkhaus-Simulator</h3>
+                <span class="px-2.5 py-1 rounded-full text-xs font-semibold ${freie > 0 ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-rose-100 text-rose-700 dark:bg-rose-950 dark:text-rose-300'}">
+                  ${freie} / ${state.parkhaus.maxPlaetze} frei
+                </span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">
+                Tarif: 2,50 € / Stunde · Tageshöchstsatz: 15,00 €
+              </p>
+
+              <!-- Formular -->
+              <div class="flex flex-col sm:flex-row gap-2 mb-4">
+                <input id="sim-kz" type="text" placeholder="Kennzeichen (z.B. D-XY 99)" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <input id="sim-stunden" type="number" min="1" max="48" value="3" class="w-24 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-700 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" title="Parkdauer in Stunden">
+                <button onclick="parkhausEinparken()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition whitespace-nowrap">
+                  Einparken
+                </button>
+              </div>
+
+              <!-- Parkplatz-Liste -->
+              <div class="flex-1 space-y-2 mb-4">
+                ${state.parkhaus.autos.length === 0 ? `
+                  <div class="text-sm text-slate-400 text-center py-8 border border-dashed border-slate-300 dark:border-slate-700 rounded-xl">
+                    Aktuell keine Autos geparkt.
+                  </div>
+                ` : state.parkhaus.autos.map(a => `
+                  <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700">
+                    <div>
+                      <div class="font-mono font-bold text-sm">${escapeHtml(a.kennzeichen)}</div>
+                      <div class="text-xs text-slate-500 dark:text-slate-400">
+                        ${a.stunden} Std. · Aktuelle Gebühr: <strong class="text-slate-800 dark:text-slate-100">${calculateParkFee(a.stunden).toFixed(2).replace('.', ',')} €</strong>
+                      </div>
+                    </div>
+                    <button onclick="parkhausAusparken('${escapeHtml(a.kennzeichen)}')" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-600 text-rose-700 hover:text-white dark:bg-rose-950 dark:text-rose-300 dark:hover:bg-rose-600 dark:hover:text-white text-xs font-semibold transition">
+                      Ausparken
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="pt-3 border-t border-slate-200 dark:border-slate-800 flex justify-between text-sm">
+                <span class="text-slate-500 dark:text-slate-400">Erwartete Einnahmen:</span>
+                <strong class="font-mono text-emerald-600 dark:text-emerald-400">${einnahmen.toFixed(2).replace('.', ',')} €</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Beispiel 2 & 3 -->
+          <div class="grid grid-cols-1 xl:grid-cols-2 gap-5">
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold">2. OOP Autohaus</h3>
+                <button onclick="copyCode('ex-autohaus')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium transition">
+                  Kopieren
+                </button>
+              </div>
+              <pre class="code-block p-4 max-h-[380px]" id="ex-autohaus"><code>${highlightCode(codeAutohaus)}</code></pre>
+            </div>
+
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-lg font-bold">3. Geldautomat & Gebührenrechner</h3>
+                <button onclick="copyCode('ex-atm')" class="px-3 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-xs font-medium transition">
+                  Kopieren
+                </button>
+              </div>
+              <pre class="code-block p-4 max-h-[380px]" id="ex-atm"><code>${highlightCode(codeATM)}</code></pre>
+            </div>
+          </div>
+
+          <!-- OOP Spickzettel -->
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm">
+            <h3 class="text-lg font-bold mb-4">📋 Kompakter OOP-Spickzettel für die Klausur</h3>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">Klasse vs. Objekt</div>
+                <p class="text-slate-600 dark:text-slate-300">Eine <strong>Klasse</strong> ist der Bauplan (z. B. <code>Auto</code>). Ein <strong>Objekt</strong> ist ein konkretes Exemplar daraus (<code>new Auto(...)</code>).</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">Konstruktor</div>
+                <p class="text-slate-600 dark:text-slate-300">Heißt genau wie die Klasse und hat <strong>keinen</strong> Rückgabetyp (auch kein <code>void</code>!). Initialisiert die Attribute.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">Kapselung</div>
+                <p class="text-slate-600 dark:text-slate-300">Attribute immer <code>private</code> machen. Zugriff nach außen nur über <code>public</code> Getter (lesen) und Setter (schreiben/prüfen).</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">this-Schlüsselwort</div>
+                <p class="text-slate-600 dark:text-slate-300">Mit <code>this.preis = preis;</code> unterscheidest du das Attribut des Objekts vom gleichnamigen Parameter.</p>
+              </div>
+              <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                <div class="font-bold text-indigo-600 dark:text-indigo-400 mb-1">static</div>
+                <p class="text-slate-600 dark:text-slate-300">Gehört zur <strong>Klasse</strong> selbst, nicht zu einem einzelnen Objekt (z. B. Hilfsmethoden wie <code>Math.min()</code>).</p>
+              </div>
+              <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800">
+                <div class="font-bold text-rose-600 dark:text-rose-400 mb-1">Typische Klausurfehler</div>
+                <p class="text-slate-700 dark:text-slate-300"><code>==</code> statt <code>.equals()</code> bei Strings, fehlendes <code>break;</code> im <code>switch</code>, <code>&lt;=</code> statt <code>&lt;</code> bei Array-Schleifen.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 8. AUFGABEN-INTERAKTIONEN
+    // =========================================================================
+    function answerQuestion(id, selectedIndex) {
+      const q = QUESTIONS.find(item => item.id === id);
+      if (!q) return;
+      const isCorrect = selectedIndex === q.correct;
+      state.answers[id] = {
+        selectedIndex,
+        correct: isCorrect,
+        done: true
+      };
+      saveState();
+      render();
+    }
+
+    function saveDraft(id, value) {
+      state.drafts[id] = value;
+      saveState();
+    }
+
+    function toggleSolution(id) {
+      if (!state.answers[id]) {
+        state.answers[id] = { showSolution: true, done: false };
+      } else {
+        state.answers[id].showSolution = !state.answers[id].showSolution;
+      }
+      saveState();
+      render();
+    }
+
+    function markCodeDone(id) {
+      if (!state.answers[id]) {
+        state.answers[id] = { showSolution: true, done: true };
+      } else {
+        state.answers[id].done = !state.answers[id].done;
+      }
+      saveState();
+      render();
+    }
+
+    // =========================================================================
+    // 9. HAUPTRENDER & INITIALISIERUNG
+    // =========================================================================
+    function render() {
+      renderNav();
+      updateStats();
+      const main = document.getElementById('main-content');
+
+      switch (state.currentTab) {
+        case 'overview':
+          main.innerHTML = renderOverview();
+          break;
+        case 'task1':
+          main.innerHTML = renderSection(
+            'task1',
+            'Aufgabe 1: Formulare & Grundlagen',
+            'Typische Einstiegsaufgaben zu Eingaben, Datentypen, Typkonvertierung, Bedingungen und Validierung.'
+          );
+          break;
+        case 'task23':
+          main.innerHTML = renderSection(
+            'task23',
+            'Aufgabe 2 & 3: Funktionen & Logik',
+            'Praxisnahe Klausurszenarien: Geldautomat, Gebührenrechner, Währungsumrechnung und Parkhaus-Tarife.'
+          );
+          break;
+        case 'task4':
+          main.innerHTML = renderSection(
+            'task4',
+            'Aufgabe 4: OOP (Objektorientierung)',
+            'Klassen, Objekte, Konstruktoren, Kapselung, Getter/Setter, ArrayList und Vererbung mit Autohaus & Parkhaus.'
+          );
+          break;
+        case 'examples':
+          main.innerHTML = renderExamples();
+          break;
+        default:
+          main.innerHTML = renderOverview();
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      applyTheme();
+      updateCountdown();
+      setInterval(updateCountdown, 60000);
+      render();
+    });
+  </script>
+</body>
+</html>
