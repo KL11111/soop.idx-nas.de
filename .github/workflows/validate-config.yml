@@ -1,0 +1,114 @@
+name: Validate config.json
+
+on:
+  push:
+    branches:
+      - main
+      - master
+    paths:
+      - "config.json"
+      - ".github/workflows/validate-config.yml"
+  pull_request:
+    paths:
+      - "config.json"
+      - ".github/workflows/validate-config.yml"
+  workflow_dispatch:
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate config.json schema and integrity
+        run: |
+          python3 - <<'PY'
+          import json
+          import sys
+          from urllib.parse import urlparse
+
+          path = "config.json"
+          try:
+              with open(path, "r", encoding="utf-8") as f:
+                  data = json.load(f)
+          except Exception as exc:
+              print(f"ERROR: Invalid JSON in {path}: {exc}")
+              sys.exit(1)
+
+          if not isinstance(data, dict):
+              print("ERROR: Root must be a JSON object.")
+              sys.exit(1)
+
+          settings = data.get("settings")
+          links = data.get("links")
+          bookmarks = data.get("bookmarks", [])
+
+          if not isinstance(settings, dict) or not isinstance(links, list) or not links or not isinstance(bookmarks, list):
+              print("ERROR: Invalid top-level structure in config.json.")
+              sys.exit(1)
+
+          def valid_http_url(u):
+              if not isinstance(u, str) or not u.strip():
+                  return False
+              p = urlparse(u.strip())
+              return p.scheme in ("http", "https") and bool(p.netloc)
+
+          if settings.get("default_theme", "auto") not in ("auto", "dark", "light"):
+              print("ERROR: Invalid default_theme.")
+              sys.exit(1)
+          if settings.get("default_view", "grid") not in ("grid", "list"):
+              print("ERROR: Invalid default_view.")
+              sys.exit(1)
+          if settings.get("github_edit_url") and not valid_http_url(settings["github_edit_url"]):
+              print("ERROR: Invalid github_edit_url.")
+              sys.exit(1)
+
+          cat_order = settings.get("category_order", [])
+          order_set = set(cat_order) if isinstance(cat_order, list) else set()
+
+          seen_urls = set()
+          seen_kuma = {}
+          errors = []
+
+          for idx, item in enumerate(links):
+              name = str(item.get("name", "")).strip()
+              url = str(item.get("url", "")).strip()
+              cat = str(item.get("category", "")).strip()
+              if not name:
+                  errors.append(f"links[{idx}] missing name.")
+              if not valid_http_url(url):
+                  errors.append(f"links[{idx}] ({name}) invalid url.")
+              else:
+                  norm = url.rstrip("/").lower()
+                  if norm in seen_urls:
+                      errors.append(f"Duplicate link URL: {url}")
+                  seen_urls.add(norm)
+              if cat and order_set and cat not in order_set:
+                  errors.append(f"links[{idx}] ({name}) category {cat!r} not in settings.category_order.")
+              for field, role in (("kuma_id", "Extern"), ("kuma_internal_id", "Intern")):
+                  val = item.get(field)
+                  if val is not None:
+                      if not isinstance(val, int) or isinstance(val, bool) or val <= 0:
+                          errors.append(f"links[{idx}] ({name}) invalid {field}.")
+                      elif val in seen_kuma:
+                          errors.append(f"Duplicate Kuma ID {val}: {name} ({role}) vs {seen_kuma[val]}")
+                      else:
+                          seen_kuma[val] = f"{name} ({role})"
+
+          for idx, bm in enumerate(bookmarks):
+              if not str(bm.get("name", "")).strip() or not valid_http_url(str(bm.get("url", ""))):
+                  errors.append(f"bookmarks[{idx}] invalid entry.")
+
+          if errors:
+              for e in errors:
+                  print(f"ERROR: {e}")
+              sys.exit(1)
+
+          print(f"OK: {len(links)} links, {len(bookmarks)} bookmarks, {len(seen_kuma)} unique Kuma IDs verified.")
+          PY
